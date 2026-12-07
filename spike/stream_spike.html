@@ -39,6 +39,10 @@
     function start() {
       audioCtx = new AudioContext({ sampleRate: RATE });
       audioCtx.resume();
+      // Les navigateurs bloquent le son tant que tu n'as pas interagi avec la page : on réessaie à chaque clic ou touche.
+      const unlock = () => { if (audioCtx.state !== "running") audioCtx.resume(); };
+      window.addEventListener("pointerdown", unlock);
+      window.addEventListener("keydown", unlock);
       ws = new WebSocket(`ws://${location.host}/ws`);
       ws.binaryType = "arraybuffer";
       ws.onmessage = onMessage;
@@ -62,6 +66,7 @@
           pendingT = null;
         }
       } else {
+        if (audioCtx.state !== "running") return;   // son bloqué : on n'accumule rien
         const pcm = new Int16Array(ev.data.slice(1));
         const now = audioCtx.currentTime;
         if (primed && nextTime < now) underruns++;
@@ -98,7 +103,8 @@
       statsEl.textContent =
         `images/s : ${frames}\ndébit : ${window.__stats.kbps} ko/s\n` +
         `touche -> image : moy ${window.__stats.latAvg} ms, p95 ${window.__stats.latP95} ms, max ${window.__stats.latMax} ms (${n} essais)\n` +
-        `son : ${audioCtx.state}, avance ${window.__stats.audioLeadMs} ms, coupures ${underruns}, jetés ${dropped}`;
+        `son : ${audioCtx.state}, avance ${window.__stats.audioLeadMs} ms, coupures ${underruns}, jetés ${dropped}` +
+        (audioCtx.state !== "running" ? "\n-> son bloqué : clique sur la page ou appuie sur une touche" : "");
       frames = 0; bytes = 0;
     }
 

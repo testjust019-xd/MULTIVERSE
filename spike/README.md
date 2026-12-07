@@ -56,6 +56,12 @@ Méthode 1 (JPEG par WebSocket, son PCM, touches en retour), 256x240 à 60 image
 - Le damier compresse bien : de vraies images de jeu donneront un débit plus élevé.
 - Le son n'a pas été écouté : le navigateur sans écran n'a pas de sortie audio. Seuls l'état du lecteur et l'absence de coupures ont été mesurés.
 
+### 7 déc. 2026, ta machine (photo de l'écran)
+
+- 60 images/s et 472 ko/s : l'image tient la cadence, comme dans le bac à sable.
+- Son bloqué (« suspended ») et 0 essai de touche : le navigateur bloque le son tant qu'on n'a pas cliqué ou appuyé sur une touche, et aucune touche n'avait été enregistrée. Correction : la page réessaie d'activer le son à chaque clic ou touche, et n'accumule plus de son tant qu'il est bloqué.
+- Après correction, dans Chromium avec un vrai clic et de vraies touches : son « running », 0 coupure, latence touche vers image 11 ms en moyenne (8 essais, en local).
+
 ### À faire sur ta machine
 
 - [ ] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main
