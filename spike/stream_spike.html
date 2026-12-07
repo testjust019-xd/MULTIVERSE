@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MULTIVERSE — test de diffusion</title>
+  <style>
+    :root { --bg: #0e0e10; --fg: #f0f0f0; --muted: #8a8a90; --accent: #d97757; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { color: var(--muted); margin: 0 0 16px; }
+    canvas { width: 100%; max-width: 512px; image-rendering: pixelated; background: #000; display: block; }
+    button { background: var(--accent); color: #111; border: 0; border-radius: 8px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+    pre { background: #18181b; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 16px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Test de diffusion</h1>
+    <p>Moteur factice : damier, carré, tonalité. Appuie sur une touche : le carré devient orange et le son monte d'une octave.</p>
+    <button id="start">Démarrer</button>
+    <canvas id="screen" width="256" height="240"></canvas>
+    <pre id="stats">en attente…</pre>
+  </main>
+  <script>
+    const auto = new URLSearchParams(location.search).has("auto");
+    const canvas = document.getElementById("screen");
+    const g = canvas.getContext("2d");
+    const statsEl = document.getElementById("stats");
+    const RATE = 48000;
+
+    let ws, audioCtx, nextTime = 0, primed = false;
+    let frames = 0, bytes = 0, underruns = 0, dropped = 0;
+    let pressed = false, pendingT = null;
+    const lat = [];
+    let lead = 0;
+
+    function start() {
+      audioCtx = new AudioContext({ sampleRate: RATE });
+      audioCtx.resume();
+      ws = new WebSocket(`ws://${location.host}/ws`);
+      ws.binaryType = "arraybuffer";
+      ws.onmessage = onMessage;
+      ws.onclose = () => { statsEl.textContent += "\nconnexion fermée"; };
+      document.getElementById("start").disabled = true;
+      setInterval(report, 1000);
+      if (auto) setInterval(() => { press(); setTimeout(release, 120); }, 500);
+    }
+
+    async function onMessage(ev) {
+      const d = new DataView(ev.data);
+      bytes += ev.data.byteLength;
+      if (d.getUint8(0) === 1) {
+        const flag = d.getUint8(5);
+        const bmp = await createImageBitmap(new Blob([ev.data.slice(6)], { type: "image/jpeg" }));
+        g.drawImage(bmp, 0, 0);
+        bmp.close();
+        frames++;
+        if (flag === 1 && pendingT !== null) {
+          lat.push(performance.now() - pendingT);
+          pendingT = null;
+        }
+      } else {
+        const pcm = new Int16Array(ev.data.slice(1));
+        const now = audioCtx.currentTime;
+        if (primed && nextTime < now) underruns++;
+        if (!primed || nextTime < now) { nextTime = now + 0.06; primed = true; }
+        if (nextTime - now > 0.3) { dropped++; return; }   // trop d'avance : on jette
+        const buf = audioCtx.createBuffer(1, pcm.length, RATE);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(nextTime);
+        nextTime += pcm.length / RATE;
+        lead = nextTime - now;
+      }
+    }
+
+    function press() { if (!pressed && ws && ws.readyState === 1) { pressed = true; pendingT = performance.now(); ws.send("d"); } }
+    function release() { if (pressed && ws && ws.readyState === 1) { pressed = false; ws.send("u"); } }
+    window.addEventListener("keydown", (e) => { if (!e.repeat) press(); });
+    window.addEventListener("keyup", release);
+
+    function report() {
+      const n = lat.length;
+      const avg = n ? lat.reduce((a, b) => a + b, 0) / n : 0;
+      const sorted = [...lat].sort((a, b) => a - b);
+      const p95 = n ? sorted[Math.min(n - 1, Math.floor(n * 0.95))] : 0;
+      const max = n ? sorted[n - 1] : 0;
+      window.__stats = {
+        fps: frames, kbps: Math.round(bytes / 1024), latN: n,
+        latAvg: +avg.toFixed(1), latP95: +p95.toFixed(1), latMax: +max.toFixed(1),
+        underruns, dropped, audioState: audioCtx.state, audioLeadMs: Math.round(lead * 1000),
+      };
+      statsEl.textContent =
+        `images/s : ${frames}\ndébit : ${window.__stats.kbps} ko/s\n` +
+        `touche -> image : moy ${window.__stats.latAvg} ms, p95 ${window.__stats.latP95} ms, max ${window.__stats.latMax} ms (${n} essais)\n` +
+        `son : ${audioCtx.state}, avance ${window.__stats.audioLeadMs} ms, coupures ${underruns}, jetés ${dropped}`;
+      frames = 0; bytes = 0;
+    }
+
+    document.getElementById("start").onclick = start;
+    if (auto) start();
+  </script>
+</body>
+</html>

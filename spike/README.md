@@ -25,6 +25,39 @@ On change de méthode de diffusion avant d'écrire le reste. On ne continue pas 
 1. Images envoyées au navigateur par WebSocket, son joué par le navigateur, touches renvoyées par le même WebSocket.
 2. Si la méthode 1 ne tient pas : une autre méthode de diffusion, à choisir selon ce que le test aura montré.
 
+## Lancer le test de diffusion
+
+```bash
+pip install pillow numpy
+python3 spike/stream_spike.py
+```
+
+Ouvre `http://127.0.0.1:8765`, clique sur Démarrer et appuie sur une touche : le carré devient orange et le son monte d'une octave. La page affiche les images par seconde, le débit, la latence touche vers image et les coupures de son. Le moteur est factice : ce test ne prouve pas libretro.
+
 ## Résultats
 
-Rien d'essayé pour l'instant.
+### 7 déc. 2026, bac à sable, moteur factice, Chromium sans écran, en local
+
+Méthode 1 (JPEG par WebSocket, son PCM, touches en retour), 256x240 à 60 images/s :
+
+| Mesure | Résultat |
+| --- | --- |
+| Images par seconde (serveur et navigateur) | 60 |
+| Encodage JPEG par image | environ 0,5 ms |
+| Débit | environ 473 ko/s |
+| Latence touche vers image affichée | moyenne 7 ms, p95 10 ms, max 10 ms (27 essais) |
+| Coupures de son | 0 |
+
+**Ce que ça prouve :** le chemin « images JPEG + son PCM par WebSocket, touches en retour » tient 60 images/s dans un vrai navigateur, avec un coût d'encodage très faible.
+
+**Ce que ça ne prouve pas :**
+- libretro n'est pas testé : aucun cœur ni jeu n'était disponible dans ce bac à sable.
+- La latence est mesurée en local, sans réseau. Sur ta machine et ton réseau, elle sera plus haute.
+- Le damier compresse bien : de vraies images de jeu donneront un débit plus élevé.
+- Le son n'a pas été écouté : le navigateur sans écran n'a pas de sortie audio. Seuls l'état du lecteur et l'absence de coupures ont été mesurés.
+
+### À faire sur ta machine
+
+- [ ] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main
+- [ ] Brancher un vrai cœur libretro (NES) à la place du moteur factice
+- [ ] Refaire les mesures avec un vrai jeu
