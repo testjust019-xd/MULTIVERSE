@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Fichiers de l'utilisateur : jamais dans Git
+games/*
+bios/*
+saves/*
+!games/.gitkeep
+!bios/.gitkeep
+!saves/.gitkeep
