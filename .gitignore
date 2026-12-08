@@ -10,3 +10,5 @@ saves/*
 !games/.gitkeep
 !bios/.gitkeep
 !saves/.gitkeep
+cores/*
+!cores/.gitkeep

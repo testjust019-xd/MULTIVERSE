@@ -16,17 +16,34 @@
     li .name { flex: 1; }
     li .console { color: var(--muted); font-size: 14px; }
     button { background: var(--accent); color: #111; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
-    #status { margin-top: 16px; color: var(--muted); }
-    #screen { display: none; width: 100%; background: #000; margin-top: 16px; image-rendering: pixelated; }
+    button.quiet { background: #26262a; color: var(--fg); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #status { margin-top: 16px; color: var(--muted); min-height: 1.5em; }
+    #player { display: none; }
+    #player h2 { font-size: 18px; margin: 0 0 12px; }
+    #screen { width: 100%; max-width: 768px; background: #000; image-rendering: pixelated; display: block; margin-bottom: 12px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .keys { color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
   <main>
     <h1>MULTIVERSE</h1>
     <p class="sub">V1 : consoles légères, en local.</p>
-    <ul id="games"></ul>
+    <section id="library">
+      <ul id="games"></ul>
+    </section>
+    <section id="player">
+      <h2 id="title"></h2>
+      <canvas id="screen" width="256" height="240"></canvas>
+      <div class="bar">
+        <button id="save" class="quiet">Sauvegarder</button>
+        <button id="load" class="quiet">Charger</button>
+        <button id="stop" class="quiet">Arrêter</button>
+      </div>
+      <p class="keys">Clavier : flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R. Manette : détectée automatiquement, appuie sur un bouton pour la réveiller.</p>
+    </section>
     <p id="status"></p>
-    <canvas id="screen"></canvas>
   </main>
   <script src="app.js"></script>
 </body>

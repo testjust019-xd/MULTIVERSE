@@ -1,29 +1,55 @@
-// Interface V1 : liste des jeux et bouton Jouer.
-// Le lecteur (image, son, clavier, manette) s'écrit après le test de faisabilité.
-const list = document.getElementById("games");
-const status = document.getElementById("status");
+// Interface V1 : liste des jeux, lecteur (image, son, clavier), sauvegarde d'état.
+// Même protocole que spike/stream_spike.py, décrit en tête de core/app/session.py.
+const $ = (id) => document.getElementById(id);
+const list = $("games");
+const statusEl = $("status");
+const canvas = $("screen");
+const g = canvas.getContext("2d");
+
+const KEYMAP = {
+  ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
+  KeyX: "a", KeyZ: "b", KeyS: "x", KeyA: "y",
+  Enter: "start", ShiftLeft: "select", ShiftRight: "select", KeyQ: "l", KeyW: "r",
+};
+
+let ws = null;
+let audioCtx = null;
+let nextTime = 0;
+let primed = false;
+let pending = 0;
+let drawChain = Promise.resolve();
+let padTimer = null;
+// Une touche est « appuyée » si le clavier OU la manette l'appuie ; on n'envoie que les changements.
+const sources = { keyboard: new Set(), pad: new Set() };
+const sent = new Set();
+
+function update(source, name, down) {
+  sources[source][down ? "add" : "delete"](name);
+  const effective = sources.keyboard.has(name) || sources.pad.has(name);
+  if (effective !== sent.has(name)) {
+    if (effective) sent.add(name);
+    else sent.delete(name);
+    send(`b:${name}:${effective ? 1 : 0}`);
+  }
+}
 
 function setStatus(text) {
-  status.textContent = text;
+  statusEl.textContent = text;
 }
 
-function play(game) {
-  const proto = location.protocol === "https:" ? "wss" : "ws";
-  const ws = new WebSocket(`${proto}://${location.host}/ws/play/${encodeURI(game.id)}`);
-  ws.onmessage = (event) => {
-    const msg = JSON.parse(event.data);
-    if (msg.error) setStatus(`${game.name} : ${msg.error}`);
-  };
-  ws.onerror = () => setStatus("Connexion au serveur impossible.");
-}
+// --- liste des jeux ---------------------------------------------------------------------------
 
-async function load() {
+async function loadGames() {
   try {
     const res = await fetch("/api/games");
     const data = await res.json();
+    list.textContent = "";
     if (data.games.length === 0) {
       setStatus("Aucun jeu trouvé. Mets tes fichiers dans le dossier games/.");
       return;
+    }
+    if (!data.games.some((game) => game.playable)) {
+      setStatus("Aucun cœur libretro trouvé : mets un fichier *_libretro.so dans le dossier cores/ (voir le README).");
     }
     for (const game of data.games) {
       const li = document.createElement("li");
@@ -35,6 +61,8 @@ async function load() {
       consoleName.textContent = game.console;
       const button = document.createElement("button");
       button.textContent = "Jouer";
+      button.disabled = !game.playable;
+      button.title = game.playable ? "" : "Aucun cœur libretro pour cette console";
       button.onclick = () => play(game);
       li.append(name, consoleName, button);
       list.append(li);
@@ -44,4 +72,154 @@ async function load() {
   }
 }
 
-load();
+// --- partie -----------------------------------------------------------------------------------
+
+function play(game) {
+  if (ws) return;
+  setStatus("Lancement…");
+  $("title").textContent = game.name;
+  $("library").style.display = "none";
+  $("player").style.display = "block";
+
+  audioCtx = new AudioContext();
+  audioCtx.resume().catch(() => {});
+  primed = false;
+  pending = 0;
+
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws/play/${encodeURI(game.id)}`);
+  ws.binaryType = "arraybuffer";
+  ws.onmessage = onMessage;
+  ws.onerror = () => setStatus("Connexion au serveur impossible.");
+  ws.onclose = endGame;
+  padTimer = setInterval(pollGamepad, 16);
+}
+
+function endGame() {
+  const wasPlaying = ws !== null;
+  ws = null;
+  clearInterval(padTimer);
+  sources.keyboard.clear();
+  sources.pad.clear();
+  sent.clear();
+  if (audioCtx) audioCtx.close().catch(() => {});
+  audioCtx = null;
+  $("player").style.display = "none";
+  $("library").style.display = "block";
+  if (wasPlaying && !statusEl.textContent.startsWith("Erreur")) setStatus("Partie terminée.");
+  loadGames();
+}
+
+function onMessage(ev) {
+  if (typeof ev.data === "string") {
+    const msg = JSON.parse(ev.data);
+    if (msg.event === "started") setStatus("En jeu.");
+    else if (msg.event === "saved") setStatus("État sauvegardé.");
+    else if (msg.event === "loaded") setStatus("État chargé.");
+    else if (msg.event === "error") setStatus(`Erreur : ${msg.message}`);
+    return;
+  }
+  const kind = new DataView(ev.data).getUint8(0);
+  if (kind === 1) drawFrame(ev.data);
+  else if (kind === 2) playAudio(ev.data);
+}
+
+function drawFrame(buffer) {
+  if (pending > 2) return; // le navigateur est en retard : on saute une image plutôt que d'accumuler
+  pending++;
+  drawChain = drawChain.then(async () => {
+    try {
+      const bmp = await createImageBitmap(new Blob([buffer.slice(6)], { type: "image/jpeg" }));
+      if (canvas.width !== bmp.width || canvas.height !== bmp.height) {
+        canvas.width = bmp.width;
+        canvas.height = bmp.height;
+      }
+      g.drawImage(bmp, 0, 0);
+      bmp.close();
+    } finally {
+      pending--;
+    }
+  });
+}
+
+function playAudio(buffer) {
+  if (!audioCtx || audioCtx.state !== "running") return; // son bloqué : on n'accumule rien
+  const view = new DataView(buffer);
+  const rate = view.getUint32(1);
+  const channels = view.getUint8(5);
+  const pcm = new Int16Array(buffer.slice(6));
+  const frames = Math.floor(pcm.length / channels);
+  const now = audioCtx.currentTime;
+  if (!primed || nextTime < now) {
+    nextTime = now + 0.06;
+    primed = true;
+  }
+  if (nextTime - now > 0.3) return; // trop d'avance : on jette
+  const buf = audioCtx.createBuffer(channels, frames, rate);
+  for (let c = 0; c < channels; c++) {
+    const data = buf.getChannelData(c);
+    for (let i = 0; i < frames; i++) data[i] = pcm[i * channels + c] / 32768;
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  src.connect(audioCtx.destination);
+  src.start(nextTime);
+  nextTime += frames / rate;
+}
+
+// --- touches et boutons ------------------------------------------------------------------------
+
+function send(text) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(text);
+}
+
+window.addEventListener("keydown", (e) => {
+  const name = KEYMAP[e.code];
+  if (!ws) return;
+  if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+  if (!name) return;
+  e.preventDefault();
+  if (!e.repeat) update("keyboard", name, true);
+});
+
+window.addEventListener("keyup", (e) => {
+  const name = KEYMAP[e.code];
+  if (!ws || !name) return;
+  e.preventDefault();
+  update("keyboard", name, false);
+});
+
+// --- manette (Gamepad API, disposition standard) -----------------------------------------------
+
+const PAD_BUTTONS = {
+  0: "b", 1: "a", 2: "y", 3: "x", 4: "l", 5: "r", 8: "select", 9: "start",
+  12: "up", 13: "down", 14: "left", 15: "right",
+};
+
+function pollGamepad() {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+  const pad = pads.find((p) => p && p.connected);
+  const down = new Set();
+  if (pad) {
+    pad.buttons.forEach((button, i) => {
+      if (PAD_BUTTONS[i] && button.pressed) down.add(PAD_BUTTONS[i]);
+    });
+    const x = pad.axes[0] || 0;
+    const y = pad.axes[1] || 0;
+    if (x < -0.5) down.add("left");
+    if (x > 0.5) down.add("right");
+    if (y < -0.5) down.add("up");
+    if (y > 0.5) down.add("down");
+  }
+  for (const name of new Set([...sources.pad, ...down])) update("pad", name, down.has(name));
+}
+
+window.addEventListener("gamepadconnected", (e) => {
+  if (ws) setStatus(`Manette détectée : ${e.gamepad.id}`);
+});
+
+$("save").onclick = () => send("save");
+$("load").onclick = () => send("load");
+$("stop").onclick = () => { if (ws) ws.close(); };
+
+loadGames();

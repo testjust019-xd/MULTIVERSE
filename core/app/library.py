@@ -12,6 +12,16 @@ EXTENSIONS = {
 }
 
 
+def console_of(path):
+    """Console d'un fichier de jeu d'après son extension, ou None."""
+    return EXTENSIONS.get(Path(path).suffix.lower())
+
+
+def state_filename(game_id):
+    """Nom de fichier sûr pour la sauvegarde d'état d'un jeu : dossiers remplacés, extension .state."""
+    return game_id.replace("/", "__").replace("\\", "__") + ".state"
+
+
 def list_games(games_dir):
     """Retourne les jeux trouvés dans games_dir (sous-dossiers compris), triés par nom.
 
