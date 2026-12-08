@@ -46,7 +46,7 @@ python -m unittest discover -s tests
 
 ## État
 
-- [ ] Test de faisabilité (voir `spike/README.md`)
+- [~] Test de faisabilité : diffusion validée avec un moteur factice, reste un vrai jeu NES (voir `spike/README.md`)
 - [ ] Moteur libretro
 - [ ] Liste des jeux et bouton Jouer
 - [ ] Clavier, puis manette

@@ -64,6 +64,6 @@ Méthode 1 (JPEG par WebSocket, son PCM, touches en retour), 256x240 à 60 image
 
 ### À faire sur ta machine
 
-- [ ] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main
+- [x] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main (validé par Dylan le 8 déc. 2026 : image fluide, son présent, touches réactives)
 - [ ] Brancher un vrai cœur libretro (NES) à la place du moteur factice
 - [ ] Refaire les mesures avec un vrai jeu
