@@ -50,6 +50,8 @@ Le serveur affiche au démarrage le cœur chargé, la taille d'image, les images
 
 Si le cœur refuse le jeu ou plante, copie-moi le message affiché dans le terminal.
 
+**Pas de son ?** Ouvre `spike/audio_test.html` directement dans ton navigateur et clique sur les deux boutons : ils testent le son sans MULTIVERSE. Si aucun des deux ne sonne, le problème vient du navigateur ou du système audio, pas de MULTIVERSE.
+
 ## Résultats
 
 ### 7 déc. 2026, bac à sable, moteur factice, Chromium sans écran, en local
