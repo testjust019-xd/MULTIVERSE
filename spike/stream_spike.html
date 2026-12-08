@@ -20,6 +20,7 @@
     <h1>Test de diffusion</h1>
     <p>Flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R. Avec le moteur factice, n'importe quelle touche fait passer le carré à l'orange et le son à l'octave.</p>
     <button id="start">Démarrer</button>
+    <button id="sound" hidden>Activer le son</button>
     <canvas id="screen" width="256" height="240"></canvas>
     <pre id="stats">en attente…</pre>
   </main>
@@ -40,12 +41,19 @@
     let pendingT = null;
     const lat = [];
     let lead = 0;
+    let audioError = "";
+
+    function resumeAudio() {
+      return audioCtx.resume().catch((e) => { audioError = String(e); }).then(() => report(false));
+    }
 
     function start() {
       audioCtx = new AudioContext();
-      audioCtx.resume();
+      audioCtx.onstatechange = () => report(false);
+      resumeAudio();
+      document.getElementById("sound").onclick = resumeAudio;
       // Les navigateurs bloquent le son tant que tu n'as pas interagi avec la page : on réessaie à chaque clic ou touche.
-      const unlock = () => { if (audioCtx.state !== "running") audioCtx.resume(); };
+      const unlock = () => { if (audioCtx.state !== "running") resumeAudio(); };
       window.addEventListener("pointerdown", unlock);
       window.addEventListener("keydown", unlock);
       ws = new WebSocket(`ws://${location.host}/ws`);
@@ -118,7 +126,7 @@
       if (name) { e.preventDefault(); release(name); }
     });
 
-    function report() {
+    function report(reset = true) {
       const n = lat.length;
       const avg = n ? lat.reduce((a, b) => a + b, 0) / n : 0;
       const sorted = [...lat].sort((a, b) => a - b);
@@ -133,9 +141,11 @@
       statsEl.textContent =
         `images/s : ${frames} (${canvas.width}x${canvas.height})\ndébit : ${window.__stats.kbps} ko/s\n` +
         `touche -> image : moy ${window.__stats.latAvg} ms, p95 ${window.__stats.latP95} ms, max ${window.__stats.latMax} ms (${n} essais)\n` +
-        `son : ${audioCtx.state}, avance ${window.__stats.audioLeadMs} ms, coupures ${underruns}, jetés ${dropped}` +
-        (audioCtx.state !== "running" ? "\n-> son bloqué : clique sur la page ou appuie sur une touche" : "");
-      frames = 0; bytes = 0;
+        `son : ${audioCtx.state} (${audioCtx.sampleRate} Hz), avance ${window.__stats.audioLeadMs} ms, coupures ${underruns}, jetés ${dropped}` +
+        (audioCtx.state !== "running" ? "\n-> son bloqué : clique sur « Activer le son »" : "") +
+        (audioError ? `\nerreur du navigateur : ${audioError}` : "");
+      document.getElementById("sound").hidden = audioCtx.state === "running";
+      if (reset === true) { frames = 0; bytes = 0; }
     }
 
     document.getElementById("start").onclick = start;

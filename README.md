@@ -46,8 +46,8 @@ python -m unittest discover -s tests   # le test libretro compile un faux cœur 
 
 ## État
 
-- [~] Test de faisabilité : diffusion validée avec un moteur factice, reste un vrai jeu NES (voir `spike/README.md`)
-- [~] Moteur libretro : écrit et testé avec un faux cœur, reste un vrai cœur NES
+- [~] Test de faisabilité : image et touches validées avec un vrai jeu NES, reste le son (voir `spike/README.md`)
+- [x] Moteur libretro : validé avec un vrai cœur NES (image et touches)
 - [ ] Liste des jeux et bouton Jouer
 - [ ] Clavier, puis manette
 - [ ] Sauvegarde et chargement d'état

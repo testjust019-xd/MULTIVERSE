@@ -78,9 +78,25 @@ Méthode 1 (JPEG par WebSocket, son PCM, touches en retour), 256x240 à 60 image
 - Son bloqué (« suspended ») et 0 essai de touche : le navigateur bloque le son tant qu'on n'a pas cliqué ou appuyé sur une touche, et aucune touche n'avait été enregistrée. Correction : la page réessaie d'activer le son à chaque clic ou touche, et n'accumule plus de son tant qu'il est bloqué.
 - Après correction, dans Chromium avec un vrai clic et de vraies touches : son « running », 0 coupure, latence touche vers image 11 ms en moyenne (8 essais, en local).
 
+### 8 déc. 2026, ta machine, vrai cœur NES et vrai jeu (photo de l'écran)
+
+| Mesure | Résultat |
+| --- | --- |
+| Image | le jeu s'affiche, 256x240, 60 images/s |
+| Débit | 2182 ko/s (environ 17 Mbit/s) |
+| Latence touche vers image affichée | moyenne 13,3 ms, p95 20 ms, max 21 ms (82 essais, en local) |
+| Son | « suspended » : bloqué par le navigateur, rien d'écouté |
+
+**Ce que ça prouve :** le moteur libretro fait tourner un vrai jeu NES et la diffusion tient 60 images/s avec des touches réactives.
+
+**Ce que ça montre :**
+- Le débit d'un vrai jeu est 4,6 fois celui du damier. En local ça passe ; sur Internet (RunPod) 17 Mbit/s par joueur serait lourd. À traiter avant la V3 : qualité JPEG plus basse (`--jpeg-quality`, essaie 50), puis un vrai codec vidéo.
+- Le son reste bloqué sur ton navigateur malgré le clic et les touches. Cause inconnue pour l'instant. La page affiche maintenant la fréquence du lecteur, l'erreur éventuelle du navigateur et un bouton « Activer le son ».
+
 ### À faire sur ta machine
 
-- [x] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main (validé par Dylan le 8 déc. 2026 : image fluide, son présent, touches réactives)
+- [x] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main (validé par Dylan le 8 déc. 2026 avec le moteur factice : image fluide, son présent, touches réactives)
 - [x] Moteur libretro écrit (`core/app/engines/libretro.py`) et branché sur le test : testé avec un faux cœur C (image, touches, son, états)
-- [ ] Le faire tourner avec un vrai cœur NES (voir « Tester avec un vrai cœur libretro »)
-- [ ] Refaire les mesures avec un vrai jeu
+- [x] Le faire tourner avec un vrai cœur NES : image et touches validées le 8 déc. 2026
+- [ ] Faire marcher le son avec le vrai cœur (bouton « Activer le son », sinon donner le message affiché)
+- [ ] Mesurer le débit avec `--jpeg-quality 50` et juger la netteté

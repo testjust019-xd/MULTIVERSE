@@ -229,8 +229,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global make_engine
+    global make_engine, JPEG_QUALITY
     parser = argparse.ArgumentParser(description="Test de diffusion image, son et touches.")
+    parser.add_argument("--jpeg-quality", type=int, default=JPEG_QUALITY,
+                        help="qualité JPEG de 1 à 95 : plus bas = moins de débit, image moins nette")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--core", help="cœur libretro (.so)")
@@ -238,6 +240,7 @@ def main():
     parser.add_argument("--system-dir", default=".", help="dossier des BIOS que le cœur peut demander")
     parser.add_argument("--save-dir", default=".", help="dossier des sauvegardes internes du cœur")
     args = parser.parse_args()
+    JPEG_QUALITY = max(1, min(95, args.jpeg_quality))
 
     if bool(args.core) != bool(args.rom):
         parser.error("--core et --rom vont ensemble")
