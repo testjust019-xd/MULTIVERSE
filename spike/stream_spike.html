@@ -18,7 +18,7 @@
 <body>
   <main>
     <h1>Test de diffusion</h1>
-    <p>Moteur factice : damier, carré, tonalité. Appuie sur une touche : le carré devient orange et le son monte d'une octave.</p>
+    <p>Flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R. Avec le moteur factice, n'importe quelle touche fait passer le carré à l'orange et le son à l'octave.</p>
     <button id="start">Démarrer</button>
     <canvas id="screen" width="256" height="240"></canvas>
     <pre id="stats">en attente…</pre>
@@ -28,16 +28,21 @@
     const canvas = document.getElementById("screen");
     const g = canvas.getContext("2d");
     const statsEl = document.getElementById("stats");
-    const RATE = 48000;
+    const KEYMAP = {
+      ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
+      KeyX: "a", KeyZ: "b", KeyS: "x", KeyA: "y",
+      Enter: "start", ShiftLeft: "select", ShiftRight: "select", KeyQ: "l", KeyW: "r",
+    };
 
     let ws, audioCtx, nextTime = 0, primed = false;
     let frames = 0, bytes = 0, underruns = 0, dropped = 0;
-    let pressed = false, pendingT = null;
+    const held = new Set();
+    let pendingT = null;
     const lat = [];
     let lead = 0;
 
     function start() {
-      audioCtx = new AudioContext({ sampleRate: RATE });
+      audioCtx = new AudioContext();
       audioCtx.resume();
       // Les navigateurs bloquent le son tant que tu n'as pas interagi avec la page : on réessaie à chaque clic ou touche.
       const unlock = () => { if (audioCtx.state !== "running") audioCtx.resume(); };
@@ -49,7 +54,7 @@
       ws.onclose = () => { statsEl.textContent += "\nconnexion fermée"; };
       document.getElementById("start").disabled = true;
       setInterval(report, 1000);
-      if (auto) setInterval(() => { press(); setTimeout(release, 120); }, 500);
+      if (auto) setInterval(() => { press("a"); setTimeout(() => release("a"), 120); }, 500);
     }
 
     async function onMessage(ev) {
@@ -58,6 +63,10 @@
       if (d.getUint8(0) === 1) {
         const flag = d.getUint8(5);
         const bmp = await createImageBitmap(new Blob([ev.data.slice(6)], { type: "image/jpeg" }));
+        if (canvas.width !== bmp.width || canvas.height !== bmp.height) {
+          canvas.width = bmp.width;
+          canvas.height = bmp.height;
+        }
         g.drawImage(bmp, 0, 0);
         bmp.close();
         frames++;
@@ -67,27 +76,47 @@
         }
       } else {
         if (audioCtx.state !== "running") return;   // son bloqué : on n'accumule rien
-        const pcm = new Int16Array(ev.data.slice(1));
+        const rate = d.getUint32(1);
+        const channels = d.getUint8(5);
+        const pcm = new Int16Array(ev.data.slice(6));
+        const n = Math.floor(pcm.length / channels);
         const now = audioCtx.currentTime;
         if (primed && nextTime < now) underruns++;
         if (!primed || nextTime < now) { nextTime = now + 0.06; primed = true; }
         if (nextTime - now > 0.3) { dropped++; return; }   // trop d'avance : on jette
-        const buf = audioCtx.createBuffer(1, pcm.length, RATE);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+        const buf = audioCtx.createBuffer(channels, n, rate);
+        for (let c = 0; c < channels; c++) {
+          const ch = buf.getChannelData(c);
+          for (let i = 0; i < n; i++) ch[i] = pcm[i * channels + c] / 32768;
+        }
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
         src.connect(audioCtx.destination);
         src.start(nextTime);
-        nextTime += pcm.length / RATE;
+        nextTime += n / rate;
         lead = nextTime - now;
       }
     }
 
-    function press() { if (!pressed && ws && ws.readyState === 1) { pressed = true; pendingT = performance.now(); ws.send("d"); } }
-    function release() { if (pressed && ws && ws.readyState === 1) { pressed = false; ws.send("u"); } }
-    window.addEventListener("keydown", (e) => { if (!e.repeat) press(); });
-    window.addEventListener("keyup", release);
+    function press(name) {
+      if (held.has(name) || !ws || ws.readyState !== 1) return;
+      if (held.size === 0) pendingT = performance.now();
+      held.add(name);
+      ws.send(`b:${name}:1`);
+    }
+    function release(name) {
+      if (!held.has(name) || !ws || ws.readyState !== 1) return;
+      held.delete(name);
+      ws.send(`b:${name}:0`);
+    }
+    window.addEventListener("keydown", (e) => {
+      const name = KEYMAP[e.code];
+      if (name) { e.preventDefault(); if (!e.repeat) press(name); }
+    });
+    window.addEventListener("keyup", (e) => {
+      const name = KEYMAP[e.code];
+      if (name) { e.preventDefault(); release(name); }
+    });
 
     function report() {
       const n = lat.length;
@@ -99,9 +128,10 @@
         fps: frames, kbps: Math.round(bytes / 1024), latN: n,
         latAvg: +avg.toFixed(1), latP95: +p95.toFixed(1), latMax: +max.toFixed(1),
         underruns, dropped, audioState: audioCtx.state, audioLeadMs: Math.round(lead * 1000),
+        width: canvas.width, height: canvas.height,
       };
       statsEl.textContent =
-        `images/s : ${frames}\ndébit : ${window.__stats.kbps} ko/s\n` +
+        `images/s : ${frames} (${canvas.width}x${canvas.height})\ndébit : ${window.__stats.kbps} ko/s\n` +
         `touche -> image : moy ${window.__stats.latAvg} ms, p95 ${window.__stats.latP95} ms, max ${window.__stats.latMax} ms (${n} essais)\n` +
         `son : ${audioCtx.state}, avance ${window.__stats.audioLeadMs} ms, coupures ${underruns}, jetés ${dropped}` +
         (audioCtx.state !== "running" ? "\n-> son bloqué : clique sur la page ou appuie sur une touche" : "");

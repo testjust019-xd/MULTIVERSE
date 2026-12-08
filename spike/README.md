@@ -32,7 +32,23 @@ pip install pillow numpy
 python3 spike/stream_spike.py
 ```
 
-Ouvre `http://127.0.0.1:8765`, clique sur Démarrer et appuie sur une touche : le carré devient orange et le son monte d'une octave. La page affiche les images par seconde, le débit, la latence touche vers image et les coupures de son. Le moteur est factice : ce test ne prouve pas libretro.
+Ouvre `http://127.0.0.1:8765`, clique sur Démarrer et appuie sur une touche : le carré devient orange et le son monte d'une octave. La page affiche les images par seconde, le débit, la latence touche vers image et les coupures de son. Sans option, le moteur est factice : ce mode ne prouve pas libretro.
+
+## Tester avec un vrai cœur libretro (Linux)
+
+Il te faut un cœur libretro NES (un fichier `.so`) et un jeu NES que tu possèdes légalement, ou un jeu libre de droits.
+
+- **Cœur :** les cœurs de RetroArch s'appellent par exemple `fceumm_libretro.so` ou `nestopia_libretro.so`. Cherche-les avec `apt search libretro` ou dans le dossier des cœurs de RetroArch ; sur le site de libretro, ils se téléchargent aussi (à vérifier, je n'ai pas pu tester ces sources depuis mon bac à sable).
+- **Lancer :**
+
+```bash
+pip install pillow numpy
+python3 spike/stream_spike.py --core /chemin/fceumm_libretro.so --rom /chemin/jeu.nes
+```
+
+Le serveur affiche au démarrage le cœur chargé, la taille d'image, les images par seconde et la fréquence du son. Ouvre ensuite `http://127.0.0.1:8765`, clique sur Démarrer et joue : flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R.
+
+Si le cœur refuse le jeu ou plante, copie-moi le message affiché dans le terminal.
 
 ## Résultats
 
@@ -65,5 +81,6 @@ Méthode 1 (JPEG par WebSocket, son PCM, touches en retour), 256x240 à 60 image
 ### À faire sur ta machine
 
 - [x] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main (validé par Dylan le 8 déc. 2026 : image fluide, son présent, touches réactives)
-- [ ] Brancher un vrai cœur libretro (NES) à la place du moteur factice
+- [x] Moteur libretro écrit (`core/app/engines/libretro.py`) et branché sur le test : testé avec un faux cœur C (image, touches, son, états)
+- [ ] Le faire tourner avec un vrai cœur NES (voir « Tester avec un vrai cœur libretro »)
 - [ ] Refaire les mesures avec un vrai jeu

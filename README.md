@@ -19,7 +19,7 @@ core/       serveur Python (FastAPI)
   app/main.py                 API et service de la page web
   app/library.py              liste des jeux d'un dossier
   app/engines/base.py         interface Moteur
-  app/engines/libretro.py     moteur de la V1 (à écrire après le test de faisabilité)
+  app/engines/libretro.py     moteur de la V1 (testé avec un faux cœur)
 web/        interface (index.html, app.js)
 spike/      test de faisabilité
 games/      tes jeux (ignorés par Git)
@@ -41,13 +41,13 @@ Puis ouvre `http://127.0.0.1:8000`. Le dossier de jeux est `games/` par défaut 
 
 ```bash
 cd core
-python -m unittest discover -s tests
+python -m unittest discover -s tests   # le test libretro compile un faux cœur : il faut gcc, sinon il est ignoré
 ```
 
 ## État
 
 - [~] Test de faisabilité : diffusion validée avec un moteur factice, reste un vrai jeu NES (voir `spike/README.md`)
-- [ ] Moteur libretro
+- [~] Moteur libretro : écrit et testé avec un faux cœur, reste un vrai cœur NES
 - [ ] Liste des jeux et bouton Jouer
 - [ ] Clavier, puis manette
 - [ ] Sauvegarde et chargement d'état
