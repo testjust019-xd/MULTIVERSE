@@ -100,5 +100,5 @@ Méthode 1 (JPEG par WebSocket, son PCM, touches en retour), 256x240 à 60 image
 - [x] Lancer `stream_spike.py`, écouter le son, juger la fluidité et la réactivité à la main (validé par Dylan le 8 déc. 2026 avec le moteur factice : image fluide, son présent, touches réactives)
 - [x] Moteur libretro écrit (`core/app/engines/libretro.py`) et branché sur le test : testé avec un faux cœur C (image, touches, son, états)
 - [x] Le faire tourner avec un vrai cœur NES : image et touches validées le 8 déc. 2026
-- [ ] Faire marcher le son avec le vrai cœur (bouton « Activer le son », sinon donner le message affiché)
+- [ ] Faire marcher le son avec le vrai cœur : mis de côté le 8 déc. 2026 à la demande de Dylan ; à reprendre avec `spike/audio_test.html` ; le critère de fin de la V1 l'inclut toujours
 - [ ] Mesurer le débit avec `--jpeg-quality 50` et juger la netteté
