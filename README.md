@@ -56,9 +56,9 @@ python -m unittest discover -s tests   # le test libretro compile un faux cœur 
 
 - [~] Test de faisabilité : image et touches validées avec un vrai jeu NES, reste le son (voir `spike/README.md`)
 - [x] Moteur libretro : validé avec un vrai cœur NES (image et touches)
-- [~] Liste des jeux et bouton Jouer : écrits et testés dans Chromium avec un serveur de remplacement ; `main.py` n'a pas encore été lancé (FastAPI non installable là où il a été écrit)
-- [~] Clavier validé chez toi (test de diffusion) ; manette codée et testée avec une fausse manette, pas avec une vraie
-- [~] Sauvegarde et chargement d'état : testés avec le faux cœur, pas encore avec un vrai
+- [x] Liste des jeux et bouton Jouer : serveur lancé et validé chez toi
+- [x] Clavier validé chez toi ; manette codée et testée avec une fausse manette, pas encore avec une vraie
+- [x] Sauvegarde et chargement d'état : validés chez toi avec un vrai cœur
 - [ ] Critère de fin testé, tag `v0.1.0`
 
 La licence reste à choisir, après vérification de celles des cœurs libretro retenus.
