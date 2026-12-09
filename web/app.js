@@ -19,6 +19,7 @@ let primed = false;
 let pending = 0;
 let drawChain = Promise.resolve();
 let padTimer = null;
+const audioStats = { received: 0, played: 0, skipped: 0, rate: 0, error: "" };
 // Une touche est « appuyée » si le clavier OU la manette l'appuie ; on n'envoie que les changements.
 const sources = { keyboard: new Set(), pad: new Set() };
 const sent = new Set();
@@ -93,12 +94,23 @@ function play(game) {
   ws.onerror = () => setStatus("Connexion au serveur impossible.");
   ws.onclose = endGame;
   padTimer = setInterval(pollGamepad, 16);
+  Object.assign(audioStats, { received: 0, played: 0, skipped: 0, rate: 0, error: "" });
+  audioTimer = setInterval(showAudio, 500);
+}
+
+let audioTimer = null;
+function showAudio() {
+  const s = audioStats;
+  $("audioinfo").textContent =
+    `Son : ${audioCtx ? audioCtx.state : "-"} | reçus ${s.received}, joués ${s.played}, ignorés ${s.skipped}` +
+    ` | ${s.rate} Hz | contexte ${audioCtx ? audioCtx.sampleRate : "-"} Hz${s.error ? " | ERREUR " + s.error : ""}`;
 }
 
 function endGame() {
   const wasPlaying = ws !== null;
   ws = null;
   clearInterval(padTimer);
+  clearInterval(audioTimer);
   sources.keyboard.clear();
   sources.pad.clear();
   sent.clear();
@@ -143,9 +155,19 @@ function drawFrame(buffer) {
 }
 
 function playAudio(buffer) {
-  if (!audioCtx || audioCtx.state !== "running") return; // son bloqué : on n'accumule rien
+  audioStats.received++;
+  try {
+    playAudioChunk(buffer);
+  } catch (err) {
+    audioStats.error = String(err);
+  }
+}
+
+function playAudioChunk(buffer) {
+  if (!audioCtx || audioCtx.state !== "running") return void audioStats.skipped++; // son bloqué : on n'accumule rien
   const view = new DataView(buffer);
   const rate = view.getUint32(1);
+  audioStats.rate = rate;
   const channels = view.getUint8(5);
   const pcm = new Int16Array(buffer.slice(6));
   const frames = Math.floor(pcm.length / channels);
@@ -154,7 +176,7 @@ function playAudio(buffer) {
     nextTime = now + 0.06;
     primed = true;
   }
-  if (nextTime - now > 0.3) return; // trop d'avance : on jette
+  if (nextTime - now > 0.3) return void audioStats.skipped++; // trop d'avance : on jette
   const buf = audioCtx.createBuffer(channels, frames, rate);
   for (let c = 0; c < channels; c++) {
     const data = buf.getChannelData(c);
@@ -165,6 +187,7 @@ function playAudio(buffer) {
   src.connect(audioCtx.destination);
   src.start(nextTime);
   nextTime += frames / rate;
+  audioStats.played++;
 }
 
 // --- touches et boutons ------------------------------------------------------------------------
