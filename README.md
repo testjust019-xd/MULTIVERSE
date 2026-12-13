@@ -12,14 +12,14 @@
 | SNES | Libretro | Moteur intégré ; tests réels à compléter |
 | Game Boy / Game Boy Color | Libretro | Moteur intégré ; parcours réel à revalider |
 | Game Boy Advance | Libretro | Moteur intégré ; parcours réel à revalider |
-| PlayStation 3 | RPCS3 | Détection, validation de cible et lancement local opt-in ; aucun titre déclaré vérifié |
+| PlayStation 3 | RPCS3 | Détection, validation de cible et lancement local opt-in ; aucun titre déclaré vérifié |\n| 24 systèmes rétro | Libretro | Registre central ; état réel dépend du cœur installé |\n| PS2, GameCube, Wii, Wii U, Switch, Xbox, Saturn, etc. | Moteurs externes | Répertoriés ; intégrations à réaliser |
 
 L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de façon stable. La compatibilité sera publiée titre par titre et selon le matériel testé.
 
 ## Fonctions présentes
 
 - Serveur FastAPI et lecteur navigateur via WebSocket.
-- Registre central de 14 consoles, détection des cœurs Libretro installés, contrôle des extensions annoncées par chaque cœur au chargement et bibliothèque locale multi-extensions (NES, SNES, Game Boy, GBA, PS1, PSP, N64, Sega, Atari, PC Engine, Dreamcast).\n- Route `GET /api/consoles` et état des moteurs affiché sur la page d’accueil.
+- Registre central de 24 systèmes Libretro et 12 plateformes externes planifiées, détection des cœurs Libretro installés, contrôle des extensions annoncées par chaque cœur au chargement et bibliothèque locale multi-extensions (NES, SNES, Game Boy, GBA, PS1, PSP, N64, Sega, Atari, PC Engine, Dreamcast).\n- Route `GET /api/consoles` : moteurs Libretro détectés, plateformes externes listées séparément et PS3 via RPCS3. Les plateformes externes ne sont pas présentées comme jouables.
 - Catalogue de découverte de jeux réels, séparé de la bibliothèque installée ; les fiches catalogue ne promettent pas le lancement.
 - Moteur Libretro avec gestion de l'image, du clavier, de la manette et des états de sauvegarde.
 - Rapport matériel via GET /api/system.
