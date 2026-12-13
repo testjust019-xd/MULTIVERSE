@@ -162,7 +162,6 @@ function endGame() {
   $("library").style.display = "block";
   if (wasPlaying && !statusEl.textContent.startsWith("Erreur")) setStatus("Partie terminée.");
   loadGames();
-loadProfile();
   loadProfile();
 }
 
@@ -290,3 +289,4 @@ $("load").onclick = () => send("load");
 $("stop").onclick = () => { if (ws) ws.close(); };
 
 loadGames();
+loadProfile();
