@@ -38,6 +38,54 @@ function setStatus(text) {
   statusEl.textContent = text;
 }
 
+// --- consoles et moteurs -----------------------------------------------------------------------
+
+async function loadConsoles() {
+  const root = $("platforms");
+  try {
+    const response = await fetch("/api/consoles");
+    if (!response.ok) throw new Error("console registry unavailable");
+    const data = await response.json();
+    root.textContent = "";
+    for (const consoleInfo of data.consoles || []) {
+      const card = document.createElement("article");
+      card.className = "platform";
+      const name = document.createElement("strong");
+      name.textContent = consoleInfo.name;
+      const engine = document.createElement("small");
+      engine.textContent = consoleInfo.short_name + " · " + consoleInfo.engine;
+      const state = document.createElement("small");
+      state.textContent = consoleInfo.core_installed
+        ? "Moteur détecté : " + consoleInfo.core
+        : "Moteur à installer";
+      state.style.display = "block";
+      state.style.marginTop = "5px";
+      state.style.color = consoleInfo.core_installed ? "#75dfb0" : "#f3c77a";
+      card.append(name, engine, state);
+      root.append(card);
+    }
+    const ps3 = document.createElement("article");
+    ps3.className = "platform";
+    const ps3Name = document.createElement("strong");
+    ps3Name.textContent = "Sony PlayStation 3";
+    const ps3Engine = document.createElement("small");
+    ps3Engine.textContent = "PS3 · RPCS3";
+    const ps3State = document.createElement("small");
+    ps3State.textContent = data.ps3 && data.ps3.installed ? "RPCS3 détecté · intégration séparée" : "RPCS3 non détecté";
+    ps3State.style.display = "block";
+    ps3State.style.marginTop = "5px";
+    ps3State.style.color = data.ps3 && data.ps3.installed ? "#75dfb0" : "#f3c77a";
+    ps3.append(ps3Name, ps3Engine, ps3State);
+    root.append(ps3);
+    const ready = (data.consoles || []).filter((item) => item.core_installed).length;
+    $("console-status").textContent = ready + " moteur(s) Libretro détecté(s) sur " +
+      (data.consoles || []).length + " consoles. Détection ≠ compatibilité validée.";
+  } catch (err) {
+    root.textContent = "";
+    $("console-status").textContent = "Impossible de charger l'état des consoles.";
+  }
+}
+
 // --- catalogue éditorial ----------------------------------------------------------------------
 
 let catalogGames = [];
@@ -363,6 +411,7 @@ $("save").onclick = () => send("save");
 $("load").onclick = () => send("load");
 $("stop").onclick = () => { if (ws) ws.close(); };
 
+loadConsoles();
 loadGames();
 loadProfile();
 loadCatalog();
