@@ -66,8 +66,8 @@ Ces plateformes sont maintenant répertoriées dans `core/app/external_consoles.
 | Nintendo 3DS | Azahar | Intégration requise |
 | Wii U | Cemu | Intégration requise |
 | Nintendo Switch | Moteur compatible à sélectionner | Intégration requise |
-| Xbox originale | xemu | Intégration requise |
-| Xbox 360 | Xenia | Intégration requise |
+| Xbox originale | xemu | Moteur intégré · lancement local opt-in |
+| Xbox 360 | Xenia | Moteur intégré · lancement local opt-in |
 | PlayStation 4 | Piste expérimentale à évaluer | Recherche requise |
 | Xbox One | Aucun moteur retenu | Recherche requise |
 | PlayStation 5 | Aucun moteur retenu | Recherche requise |
@@ -77,16 +77,16 @@ Les noms ci-dessus sont des pistes d'intégration, pas des dépendances install�
 
 ## Premiers moteurs externes intégrés
 
-Dolphin (GameCube/Wii) et PCSX2 (PS2) disposent maintenant d'une détection d'installation et d'une passerelle de lancement locale :
+Dolphin (GameCube/Wii), PCSX2 (PS2), xemu (Xbox originale) et Xenia (Xbox 360) disposent maintenant d'une détection d'installation et d'une passerelle de lancement locale :
 
 - `GET /api/external-engines` : état des moteurs Dolphin et PCSX2.
 - `GET /api/external-engines/{engine_id}/status` : état du processus.
 - `POST /api/external-engines/{engine_id}/launch` : lancement d'un fichier local.
 - `POST /api/external-engines/{engine_id}/stop` : arrêt du processus.
 
-Les identifiants de moteur sont `dolphin` et `pcsx2`. Le lancement est désactivé par défaut et exige une requête loopback ainsi que `MV_ENABLE_EXTERNAL_LAUNCH=1`. Les exécutables peuvent être indiqués via `MV_DOLPHIN` et `MV_PCSX2`, ou détectés dans le PATH.
+Les identifiants de moteur sont `dolphin`, `pcsx2`, `xemu` et `xenia`. Le lancement est désactivé par défaut et exige une requête loopback ainsi que `MV_ENABLE_EXTERNAL_LAUNCH=1`. Les exécutables peuvent être indiqués via `MV_DOLPHIN`, `MV_PCSX2`, `MV_XEMU` et `MV_XENIA`, ou détectés dans le PATH.
 
-Formats acceptés par cette première passerelle : Dolphin (`.iso`, `.gcm`, `.wbfs`, `.rvz`, `.wia`, `.gcz`) ; PCSX2 (`.iso`). Le démarrage d'un émulateur ne garantit pas que le jeu fonctionne : BIOS, firmware, configuration, contrôles et compatibilité restent à valider sur chaque jeu. Aucun jeu, BIOS ou firmware n'est fourni.
+Formats acceptés par cette passerelle : Dolphin (`.iso`, `.gcm`, `.wbfs`, `.rvz`, `.wia`, `.gcz`) ; PCSX2 (`.iso`) ; xemu (`.iso`, image XISO requise) ; Xenia (`.iso`, `.xex`). Pour xemu, l'extension `.iso` ne garantit pas que l'image est au format XISO attendu. Xenia peut aussi nécessiter des conteneurs ou dossiers de jeux qui ne sont pas encore gérés par cette passerelle. Le démarrage d'un émulateur ne garantit pas que le jeu fonctionne : BIOS, firmware, configuration, contrôles et compatibilité restent à valider sur chaque jeu. Aucun jeu, BIOS ou firmware n'est fourni.
 
 ## PlayStation 3
 
