@@ -38,6 +38,81 @@ function setStatus(text) {
   statusEl.textContent = text;
 }
 
+// --- catalogue éditorial ----------------------------------------------------------------------
+
+let catalogGames = [];
+
+function renderCatalog(query = "") {
+  const root = $("catalog");
+  const term = query.trim().toLocaleLowerCase();
+  const filtered = catalogGames.filter((game) =>
+    [game.title, game.year, ...game.genres, ...game.platforms].join(" ").toLocaleLowerCase().includes(term)
+  );
+  root.textContent = "";
+  for (const game of filtered) {
+    const card = document.createElement("article");
+    card.className = "catalog-card";
+    const cover = document.createElement("div");
+    cover.className = "catalog-cover";
+    const fallback = () => {
+      const node = document.createElement("div");
+      node.className = "cover-fallback";
+      node.textContent = game.title;
+      cover.append(node);
+    };
+    if (game.cover_url) {
+      const image = document.createElement("img");
+      image.src = game.cover_url;
+      image.alt = "Illustration communautaire de " + game.title;
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.onerror = () => { image.remove(); fallback(); };
+      cover.append(image);
+    } else fallback();
+    const info = document.createElement("div");
+    info.className = "catalog-info";
+    const title = document.createElement("h3");
+    title.textContent = game.title;
+    const meta = document.createElement("div");
+    meta.className = "catalog-meta";
+    meta.textContent = game.year + " · " + game.genres.join(" / ");
+    const description = document.createElement("p");
+    description.className = "catalog-description";
+    description.textContent = game.description;
+    const platforms = document.createElement("div");
+    platforms.className = "platform-tags";
+    for (const platform of game.platforms) {
+      const tag = document.createElement("span");
+      tag.className = "platform-tag";
+      tag.textContent = platform;
+      platforms.append(tag);
+    }
+    const state = document.createElement("div");
+    state.className = "catalog-status";
+    state.textContent = "Catalogue · non installé dans MULTIVERSE";
+    info.append(title, meta, description, platforms, state);
+    card.append(cover, info);
+    root.append(card);
+  }
+  $("catalog-status").textContent = filtered.length
+    ? filtered.length + " jeu(x) dans le catalogue. Une fiche catalogue ne signifie pas que le jeu est installé ou pris en charge."
+    : "Aucun jeu ne correspond à cette recherche.";
+}
+
+async function loadCatalog() {
+  try {
+    const response = await fetch("/api/catalog");
+    if (!response.ok) throw new Error("catalogue unavailable");
+    const data = await response.json();
+    catalogGames = data.games || [];
+    renderCatalog($("catalog-search").value);
+  } catch (err) {
+    $("catalog-status").textContent = "Le catalogue est momentanément indisponible.";
+  }
+}
+
+$("catalog-search").addEventListener("input", (event) => renderCatalog(event.target.value));
+
 // --- progression XP ---------------------------------------------------------------------------
 
 async function loadProfile() {
@@ -290,3 +365,4 @@ $("stop").onclick = () => { if (ws) ws.close(); };
 
 loadGames();
 loadProfile();
+loadCatalog();
