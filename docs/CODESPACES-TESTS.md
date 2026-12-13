@@ -46,12 +46,13 @@ Dans l'onglet Ports de Codespaces, ouvrir le port 8000 en privé, puis vérifier
 - `/api/health` : état du serveur.
 - `/api/system` : rapport matériel et détection RPCS3.
 - `/api/games` : bibliothèque locale.
+- `/api/ps3/status` : état du gestionnaire RPCS3 (sans démarrer de jeu).
 
 Le rapport matériel est descriptif. Il ne certifie pas que les jeux PS3 fonctionneront à pleine vitesse.
 
 ## 5. Limites de cette validation
 
-- Les tests automatisés valident la détection matérielle, la construction sûre de la commande RPCS3, la bibliothèque et le moteur Libretro factice.
+- Les tests automatisés valident la détection matérielle, la construction sûre de la commande RPCS3, le gestionnaire de processus (avec processus simulé), la bibliothèque et le moteur Libretro factice.
 - Codespaces ne remplace pas un test de jeu réel sur un PC équipé d'un CPU et d'un GPU adaptés.
 - L'adaptateur RPCS3 actuel détecte l'émulateur et prépare une commande ; le démarrage réel, le contrôle de processus, la capture vidéo/audio et la compatibilité des titres ne sont pas encore implémentés.
 - Aucun jeu, BIOS, firmware ou clé propriétaire n'est fourni par MULTIVERSE.
