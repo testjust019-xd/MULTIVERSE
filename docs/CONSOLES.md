@@ -25,7 +25,7 @@ Les extensions sont volontairement limitées aux formats relativement identifiab
 
 ## PlayStation 3
 
-La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration séparée avec RPCS3 : détection de l'exécutable, validation de la cible de démarrage et gestion contrôlée du processus. Son lancement reste local et désactivé par défaut. Le flux vidéo/audio RPCS3 vers le navigateur et la validation de jeux réels restent des travaux distincts.
+La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration séparée avec RPCS3 : détection de l'exécutable, validation de la cible de démarrage et gestion contrôlée du processus. La page d'accueil affiche l'état de RPCS3 et propose les commandes locales de lancement/arrêt. Le lancement reste désactivé par défaut et exige `MV_ENABLE_PS3_LAUNCH=1`. Le jeu s'ouvre dans RPCS3 sur le PC ; le flux vidéo/audio RPCS3 vers le navigateur et la validation de jeux réels restent des travaux distincts.
 
 ## États affichés
 
