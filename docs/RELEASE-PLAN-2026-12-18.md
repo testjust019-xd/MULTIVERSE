@@ -18,6 +18,7 @@ La cible produit reste ambitieuse : plateforme locale de jeu et de streaming, av
 - Un adaptateur RPCS3 détecte l’exécutable et valide les chemins de jeux PS3 ; un gestionnaire de processus et des routes API locales opt-in permettent maintenant le démarrage, le suivi et l’arrêt. Les tests du gestionnaire utilisent un processus simulé : aucun jeu PS3 réel n’a encore été validé.
 - Le son avec un vrai cœur et un vrai jeu reste explicitement à valider dans la documentation de faisabilité.
 - La manette réelle reste à tester.
+- Un premier système Gaming XP local est ajouté : profil, niveau, XP global et statistiques par jeu. La V1 attribue 5 XP au lancement d'une session Libretro terminée et 1 XP par minute de session ; les intégrations RPCS3 et autres émulateurs devront être raccordées avant que le suivi couvre tous les moteurs.
 
 ## Ordre d'exécution
 
