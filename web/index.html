@@ -29,7 +29,18 @@
     .platform .symbol { font-size:24px; margin-bottom:9px; }
     .platform strong { display:block; font-size:14px; }
     .platform small { color:var(--muted); }
-    .covers { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:15px; }
+    .xp-panel { margin-top:24px; padding:20px; border:1px solid #3a4162; border-radius:20px; background:linear-gradient(120deg,#171d35,#111c29); }
+    .xp-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .xp-total { font-size:clamp(28px,5vw,42px); font-weight:850; letter-spacing:-.05em; }
+    .xp-track { height:9px; margin-top:14px; border-radius:99px; overflow:hidden; background:#293249; }
+    .xp-fill { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--cyan)); transition:width .3s ease; }
+    .xp-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:16px; }
+    .xp-stat { padding:12px; border:1px solid var(--line); border-radius:12px; background:#ffffff08; }
+    .xp-stat strong { display:block; font-size:20px; }
+    .xp-stat span { color:var(--muted); font-size:11px; }
+    .progress-list { margin:12px 0 0; padding:0; list-style:none; }
+    .progress-list li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .progress-list li:last-child { border:0; }
     .cover-card { min-width:0; }
     .cover-art { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:3/4; display:flex; flex-direction:column; justify-content:space-between; padding:15px; border:1px solid #ffffff24; border-radius:15px; box-shadow:0 14px 28px #0005; }
     .cover-art:before,.cover-art:after { content:""; position:absolute; z-index:-1; pointer-events:none; }
@@ -93,12 +104,19 @@
       <article class="platform"><div class="symbol">✨</div><strong>Game Boy Advance</strong><small>GBA · Libretro</small></article>
       <article class="platform"><div class="symbol">⚡</div><strong>PlayStation 3</strong><small>RPCS3 · intégration en cours</small></article>
     </section>
-    <div class="section-head"><div><div class="eyebrow">DISCOVER</div><h2>À découvrir dans MULTIVERSE</h2></div><span class="muted">Sélection visuelle · démo</span></div>
-    <section class="covers" aria-label="Pochettes de démonstration">
-      <article class="cover-card"><div class="cover-art cover-neon"><span class="studio">MULTIVERSE ORIGINAL</span><strong>NEON<br>DRIFT</strong><small>ARCADE RACING · CONCEPT</small></div><div class="cover-caption"><strong>Neon Drift</strong><span>Concept</span></div></article>
-      <article class="cover-card"><div class="cover-art cover-abyss"><span class="studio">MULTIVERSE ORIGINAL</span><strong>ABYSS<br>RUNNER</strong><small>SCI-FI ADVENTURE · CONCEPT</small></div><div class="cover-caption"><strong>Abyss Runner</strong><span>Concept</span></div></article>
-      <article class="cover-card"><div class="cover-art cover-pixel"><span class="studio">MULTIVERSE ORIGINAL</span><strong>PIXEL<br>LEGENDS</strong><small>RETRO QUEST · CONCEPT</small></div><div class="cover-caption"><strong>Pixel Legends</strong><span>Concept</span></div></article>
-      <article class="cover-card"><div class="cover-art cover-orbit"><span class="studio">MULTIVERSE ORIGINAL</span><strong>ORBITAL<br>ZERO</strong><small>SPACE EXPLORATION · CONCEPT</small></div><div class="cover-caption"><strong>Orbital Zero</strong><span>Concept</span></div></article>
+    <section class="xp-panel" aria-labelledby="xp-heading">
+      <div class="xp-top">
+        <div><div class="eyebrow">PLAYER PROGRESSION</div><h2 id="xp-heading">Ton Gaming XP</h2><div class="muted">Chaque session fait progresser ton profil.</div></div>
+        <div><div class="muted">NIVEAU <strong id="xp-level">1</strong></div><div class="xp-total"><span id="xp-total">0</span> XP</div></div>
+      </div>
+      <div class="xp-track" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" id="xp-progress"><div class="xp-fill" id="xp-fill"></div></div>
+      <div class="muted" id="xp-next">0 / 500 XP vers le niveau suivant</div>
+      <div class="xp-stats">
+        <div class="xp-stat"><strong id="xp-games">0</strong><span>Jeux joués</span></div>
+        <div class="xp-stat"><strong id="xp-sessions">0</strong><span>Sessions</span></div>
+        <div class="xp-stat"><strong id="xp-hours">0 h</strong><span>Temps de jeu</span></div>
+      </div>
+      <ul class="progress-list" id="xp-game-list"><li class="muted">Tes statistiques apparaîtront après tes premières parties.</li></ul>
     </section>
     <div class="section-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>Ta bibliothèque</h2></div><span class="muted">Jeux détectés automatiquement</span></div>
     <section class="library-panel" id="library">
