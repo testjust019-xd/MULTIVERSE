@@ -15,11 +15,13 @@ from .hardware import get_hardware_info
 from .rpcs3 import inspect_rpcs3
 from .rpcs3_manager import manager as rpcs3_manager
 from .session import GameSession
+from .progress import get_profile, get_game_progress, record_session
 
 ROOT = Path(__file__).resolve().parents[2]
 GAMES_DIR = Path(os.environ.get("MV_GAMES", ROOT / "games"))
 BIOS_DIR = Path(os.environ.get("MV_BIOS", ROOT / "bios"))
 SAVES_DIR = Path(os.environ.get("MV_SAVES", ROOT / "saves"))
+PROGRESS_DB = Path(os.environ.get("MV_PROGRESS_DB", ROOT / "data" / "progress.sqlite3"))
 CORES_DIRS = [Path(os.environ.get("MV_CORES", ROOT / "cores"))] + [Path(d) for d in SYSTEM_DIRS]
 WEB_DIR = ROOT / "web"
 JPEG_QUALITY = int(os.environ.get("MV_JPEG_QUALITY", "80"))
@@ -84,6 +86,18 @@ def stop_ps3(request: Request):
         raise HTTPException(status_code=500, detail=f"Impossible d’arrêter RPCS3 : {exc}") from exc
 
 
+@app.get("/api/profile")
+def player_profile():
+    """Profil global XP du joueur local."""
+    return get_profile(PROGRESS_DB)
+
+
+@app.get("/api/progress")
+def game_progress():
+    """Progression XP détaillée par jeu."""
+    return {"games": get_game_progress(PROGRESS_DB)}
+
+
 @app.get("/api/games")
 def games():
     items = list_games(GAMES_DIR)
@@ -129,6 +143,8 @@ async def play(websocket: WebSocket, game_id: str):
     try:
         await session.run(websocket.send_bytes, websocket.send_text, receive)
     finally:
+        if session.started_at is not None:
+            record_session(PROGRESS_DB, game_id, path.stem, console, session.elapsed_seconds)
         busy = False
         try:
             await websocket.close()
