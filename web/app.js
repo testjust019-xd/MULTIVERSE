@@ -47,39 +47,59 @@ async function loadConsoles() {
     if (!response.ok) throw new Error("console registry unavailable");
     const data = await response.json();
     root.textContent = "";
-    for (const consoleInfo of data.consoles || []) {
+
+    const addCard = (nameText, engineText, stateText, ready = false) => {
       const card = document.createElement("article");
       card.className = "platform";
       const name = document.createElement("strong");
-      name.textContent = consoleInfo.name;
+      name.textContent = nameText;
       const engine = document.createElement("small");
-      engine.textContent = consoleInfo.short_name + " · " + consoleInfo.engine;
+      engine.textContent = engineText;
       const state = document.createElement("small");
-      state.textContent = consoleInfo.core_installed
-        ? "Moteur détecté : " + consoleInfo.core
-        : "Moteur à installer";
+      state.textContent = stateText;
       state.style.display = "block";
       state.style.marginTop = "5px";
-      state.style.color = consoleInfo.core_installed ? "#75dfb0" : "#f3c77a";
+      state.style.color = ready ? "#75dfb0" : "#f3c77a";
       card.append(name, engine, state);
       root.append(card);
+    };
+
+    for (const consoleInfo of data.consoles || []) {
+      addCard(
+        consoleInfo.name,
+        consoleInfo.short_name + " · " + consoleInfo.engine,
+        consoleInfo.core_installed ? "Moteur détecté : " + consoleInfo.core : "Moteur à installer",
+        Boolean(consoleInfo.core_installed)
+      );
     }
-    const ps3 = document.createElement("article");
-    ps3.className = "platform";
-    const ps3Name = document.createElement("strong");
-    ps3Name.textContent = "Sony PlayStation 3";
-    const ps3Engine = document.createElement("small");
-    ps3Engine.textContent = "PS3 · RPCS3";
-    const ps3State = document.createElement("small");
-    ps3State.textContent = data.ps3 && data.ps3.installed ? "RPCS3 détecté · intégration séparée" : "RPCS3 non détecté";
-    ps3State.style.display = "block";
-    ps3State.style.marginTop = "5px";
-    ps3State.style.color = data.ps3 && data.ps3.installed ? "#75dfb0" : "#f3c77a";
-    ps3.append(ps3Name, ps3Engine, ps3State);
-    root.append(ps3);
+
+    for (const consoleInfo of data.external_consoles || []) {
+      const engineList = (consoleInfo.engine_candidates || []).join(" / ");
+      const state = consoleInfo.status === "research_required"
+        ? "Recherche nécessaire · non jouable dans MULTIVERSE"
+        : "Intégration moteur à réaliser · non jouable pour le moment";
+      addCard(
+        consoleInfo.name,
+        consoleInfo.short_name + " · " + (engineList || "Moteur à étudier"),
+        state,
+        false
+      );
+    }
+
+    const ps3Ready = Boolean(data.ps3 && data.ps3.installed);
+    addCard(
+      "Sony PlayStation 3",
+      "PS3 · RPCS3",
+      ps3Ready ? "RPCS3 détecté · intégration locale séparée" : "RPCS3 non détecté",
+      ps3Ready
+    );
+
     const ready = (data.consoles || []).filter((item) => item.core_installed).length;
+    const libretroCount = (data.consoles || []).length;
+    const externalCount = (data.external_consoles || []).length;
     $("console-status").textContent = ready + " moteur(s) Libretro détecté(s) sur " +
-      (data.consoles || []).length + " consoles. Détection ≠ compatibilité validée.";
+      libretroCount + " systèmes ; " + externalCount +
+      " plateformes externes répertoriées. Détection ≠ compatibilité validée.";
   } catch (err) {
     root.textContent = "";
     $("console-status").textContent = "Impossible de charger l'état des consoles.";
