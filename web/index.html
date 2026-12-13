@@ -3,48 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MULTIVERSE</title>
+  <meta name="theme-color" content="#090b12">
+  <title>MULTIVERSE — Play beyond limits</title>
   <style>
-    :root { --bg: #0e0e10; --fg: #f0f0f0; --muted: #8a8a90; --line: #2a2a2e; --accent: #d97757; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
-    main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
-    h1 { font-size: 22px; margin: 0 0 4px; }
-    p.sub { color: var(--muted); margin: 0 0 24px; }
-    ul { list-style: none; padding: 0; margin: 0; }
-    li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    li .name { flex: 1; }
-    li .console { color: var(--muted); font-size: 14px; }
-    button { background: var(--accent); color: #111; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
-    button.quiet { background: #26262a; color: var(--fg); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    #status { margin-top: 16px; color: var(--muted); min-height: 1.5em; }
-    #player { display: none; }
-    #player h2 { font-size: 18px; margin: 0 0 12px; }
-    #screen { width: 100%; max-width: 768px; background: #000; image-rendering: pixelated; display: block; margin-bottom: 12px; }
-    .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .keys { color: var(--muted); font-size: 14px; }
+    :root { color-scheme: dark; --bg:#090b12; --panel:#111723; --panel2:#151f2d; --fg:#f4f6fb; --muted:#9aa7ba; --line:#263246; --accent:#8b7cff; --cyan:#54d8e8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--fg); background:radial-gradient(ellipse at 78% 0%,#25204b 0,transparent 36%),radial-gradient(ellipse at 5% 35%,#123342 0,transparent 28%),var(--bg); font:15px/1.55 Inter,ui-sans-serif,system-ui,sans-serif; }
+    main { width:min(1120px,100% - 36px); margin:0 auto; padding:28px 0 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:48px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:850; letter-spacing:.13em; }
+    .mark { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--cyan)); color:#071018; font-size:20px; }
+    .local { color:var(--muted); font-size:13px; border:1px solid var(--line); border-radius:99px; padding:6px 12px; }
+    .hero { position:relative; overflow:hidden; padding:clamp(26px,5vw,56px); border:1px solid #3a4162; border-radius:28px; background:linear-gradient(115deg,rgba(30,37,62,.96),rgba(14,27,39,.92)); box-shadow:0 24px 90px #0007; }
+    .hero:after { content:""; position:absolute; width:340px; height:340px; right:-90px; top:-150px; border-radius:50%; border:1px solid #ffffff20; box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05; pointer-events:none; }
+    .eyebrow { color:var(--cyan); font-size:12px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { max-width:720px; margin:14px 0 12px; font-size:clamp(38px,7vw,68px); line-height:1.02; letter-spacing:-.055em; }
+    .hero p { max-width:620px; color:#c0cada; margin:0; font-size:17px; }
+    .hero-foot { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:28px; }
+    .pill { padding:7px 12px; border:1px solid #ffffff25; border-radius:99px; color:#d8e1f1; font-size:12px; background:#ffffff08; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:38px 0 16px; }
+    h2 { margin:0; font-size:21px; letter-spacing:-.02em; }
+    .muted { color:var(--muted); font-size:13px; }
+    .platforms { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+    .platform { padding:17px; border:1px solid var(--line); border-radius:17px; background:linear-gradient(145deg,var(--panel2),var(--panel)); }
+    .platform .symbol { font-size:24px; margin-bottom:9px; }
+    .platform strong { display:block; font-size:14px; }
+    .platform small { color:var(--muted); }
+    .library-panel { margin-top:14px; padding:22px; border:1px solid var(--line); border-radius:20px; background:#101722d9; }
+    #games { list-style:none; padding:0; margin:0; }
+    #games li { display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); }
+    #games li:last-child { border:0; }
+    #games .name { flex:1; font-weight:650; overflow-wrap:anywhere; }
+    #games .console { color:var(--muted); font-size:13px; }
+    button { background:linear-gradient(135deg,var(--accent),#6d9cff); color:white; border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; cursor:pointer; }
+    button.quiet { background:#202b3c; color:var(--fg); border:1px solid var(--line); }
+    button:disabled { opacity:.4; cursor:not-allowed; }
+    #empty { padding:24px 12px; text-align:center; }
+    #empty .empty-icon { font-size:32px; }
+    #empty h3 { margin:8px 0 4px; font-size:17px; }
+    #empty p { margin:0 auto 14px; max-width:500px; color:var(--muted); }
+    code { color:#c8c0ff; background:#25233b; border-radius:6px; padding:2px 6px; }
+    #status { margin:12px 0 0; color:var(--muted); min-height:1.5em; font-size:13px; }
+    #player { display:none; margin-top:20px; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--panel); }
+    #player h2 { margin-bottom:12px; }
+    #screen { width:100%; max-width:768px; background:#000; image-rendering:pixelated; display:block; margin:0 auto 14px; border-radius:10px; }
+    .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .keys { color:var(--muted); font-size:13px; }
+    footer { margin-top:36px; color:#748197; font-size:12px; text-align:center; }
+    @media(max-width:560px) { main { width:min(100% - 24px,1120px); padding-top:18px; } header { margin-bottom:28px; } .local { font-size:11px; } .library-panel { padding:15px; } #games li { flex-wrap:wrap; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>MULTIVERSE</h1>
-    <p class="sub">V1 : consoles légères, en local.</p>
-    <section id="library">
+    <header>
+      <div class="brand"><span class="mark">M</span><span>MULTIVERSE</span></div>
+      <span class="local">● SERVEUR LOCAL</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Your games. Your universe.</div>
+      <h1>PLAY BEYOND<br>LIMITS.</h1>
+      <p>Une bibliothèque de jeux unifiée, propulsée par ton PC et accessible depuis ton navigateur. Lance ton univers de jeu en local.</p>
+      <div class="hero-foot"><span class="pill">LOCAL-FIRST</span><span class="pill">BROWSER GAMING</span><span class="pill">ONE LIBRARY</span></div>
+    </section>
+    <div class="section-head"><div><div class="eyebrow">PLATFORMS</div><h2>Un univers, plusieurs générations.</h2></div></div>
+    <section class="platforms" aria-label="Plateformes prévues">
+      <article class="platform"><div class="symbol">🕹️</div><strong>Nintendo Entertainment System</strong><small>NES · Libretro</small></article>
+      <article class="platform"><div class="symbol">👾</div><strong>Super Nintendo</strong><small>SNES · Libretro</small></article>
+      <article class="platform"><div class="symbol">🎮</div><strong>Game Boy</strong><small>GB / GBC · Libretro</small></article>
+      <article class="platform"><div class="symbol">✨</div><strong>Game Boy Advance</strong><small>GBA · Libretro</small></article>
+      <article class="platform"><div class="symbol">⚡</div><strong>PlayStation 3</strong><small>RPCS3 · intégration en cours</small></article>
+    </section>
+    <div class="section-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>Ta bibliothèque</h2></div><span class="muted">Jeux détectés automatiquement</span></div>
+    <section class="library-panel" id="library">
+      <div id="empty">
+        <div class="empty-icon">📂</div>
+        <h3>Ton univers commence ici.</h3>
+        <p>Ajoute tes propres jeux dans le dossier <code>games/</code>. MULTIVERSE les détectera et les affichera ici automatiquement.</p>
+        <span class="pill">En attente de ta collection</span>
+      </div>
       <ul id="games"></ul>
     </section>
     <section id="player">
       <h2 id="title"></h2>
       <canvas id="screen" width="256" height="240"></canvas>
-      <div class="bar">
-        <button id="save" class="quiet">Sauvegarder</button>
-        <button id="load" class="quiet">Charger</button>
-        <button id="stop" class="quiet">Arrêter</button>
-      </div>
-      <p class="keys">Clavier : flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R. Manette : détectée automatiquement, appuie sur un bouton pour la réveiller.</p>
+      <div class="bar"><button id="save" class="quiet">Sauvegarder</button><button id="load" class="quiet">Charger</button><button id="stop" class="quiet">Arrêter</button></div>
+      <p class="keys">Clavier : flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R. Manette : détectée automatiquement.</p>
     </section>
-    <p id="status"></p>
-    <p id="audioinfo" class="quiet"></p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="audioinfo" class="muted"></p>
+    <footer>MULTIVERSE · LOCAL GAME PLATFORM · DEVELOPMENT BUILD</footer>
   </main>
   <script src="app.js"></script>
 </body>
