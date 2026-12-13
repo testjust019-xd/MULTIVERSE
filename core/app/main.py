@@ -143,9 +143,11 @@ async def play(websocket: WebSocket, game_id: str):
     try:
         await session.run(websocket.send_bytes, websocket.send_text, receive)
     finally:
-        if session.started_at is not None:
-            record_session(PROGRESS_DB, game_id, path.stem, console, session.elapsed_seconds)
-        busy = False
+        try:
+            if session.started_at is not None:
+                record_session(PROGRESS_DB, game_id, path.stem, console, session.elapsed_seconds)
+        finally:
+            busy = False
         try:
             await websocket.close()
         except Exception:  # noqa: BLE001 : déjà fermée
