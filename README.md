@@ -40,6 +40,9 @@ uvicorn app.main:app --reload
 
 Puis ouvre `http://127.0.0.1:8000`.
 
+- **État système :** `GET /api/system` retourne les informations matérielles détectables et indique si RPCS3 est installé. Cette détection ne garantit pas la compatibilité PS3.
+- **Codespaces :** suis [`docs/CODESPACES-TESTS.md`](docs/CODESPACES-TESTS.md) pour exécuter les tests et vérifier l'API.
+
 - **Jeux :** mets-les dans `games/` (extensions `.nes`, `.sfc`, `.smc`, `.gb`, `.gbc`, `.gba`).
 - **Cœurs :** mets les fichiers `*_libretro.so` dans `cores/`. Le serveur cherche aussi dans `/usr/lib/x86_64-linux-gnu/libretro` et deux autres emplacements courants. Noms reconnus : `fceumm` ou `nestopia` (NES), `snes9x` (SNES), `gambatte` ou `mgba` (Game Boy), `mgba` (GBA).
 - **Autres dossiers :** variables `MV_GAMES`, `MV_CORES`, `MV_BIOS`, `MV_SAVES`. Qualité JPEG : `MV_JPEG_QUALITY` (80 par défaut ; plus bas = moins de débit).
