@@ -1,13 +1,14 @@
-"""Coeur de MULTIVERSE (V1) : API, session de jeu et service de la page web.
 
 Ce fichier ne fait que brancher le serveur web sur la logique de session.py.
 Il n'a pas encore été lancé : FastAPI n'était pas installable là où il a été écrit.
 """
+import ipaddress
 import json
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
 
 from .cores import SYSTEM_DIRS, find_core
@@ -15,6 +16,7 @@ from .engines.libretro import LibretroEngine
 from .library import console_of, list_games, resolve_game, state_filename
 from .hardware import get_hardware_info
 from .rpcs3 import inspect_rpcs3
+from .rpcs3_manager import manager as rpcs3_manager
 from .session import GameSession
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +42,49 @@ def health():
 def system_info():
     """Informations matérielles et état de détection RPCS3."""
     return {"hardware": get_hardware_info(), "ps3": inspect_rpcs3()}
+
+
+class Ps3LaunchRequest(BaseModel):
+    game_path: str
+    executable: str | None = None
+
+
+def _require_local_ps3_launch(request: Request):
+    """Bloque le lancement RPCS3 depuis le réseau et exige une activation explicite."""
+    host = request.client.host if request.client else ""
+    try:
+        is_loopback = ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_loopback = host == "localhost"
+    if not is_loopback:
+        raise HTTPException(status_code=403, detail="Le lancement PS3 est réservé à cette machine.")
+    if os.environ.get("MV_ENABLE_PS3_LAUNCH") != "1":
+        raise HTTPException(status_code=403, detail="Active explicitement MV_ENABLE_PS3_LAUNCH=1 pour autoriser le lancement PS3.")
+
+
+@app.get("/api/ps3/status")
+def ps3_status():
+    return {"enabled": os.environ.get("MV_ENABLE_PS3_LAUNCH") == "1", **rpcs3_manager.status()}
+
+
+@app.post("/api/ps3/launch")
+def launch_ps3(payload: Ps3LaunchRequest, request: Request):
+    _require_local_ps3_launch(request)
+    try:
+        return rpcs3_manager.start(payload.game_path, payload.executable)
+    except (ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Impossible de démarrer RPCS3 : {exc}") from exc
+
+
+@app.post("/api/ps3/stop")
+def stop_ps3(request: Request):
+    _require_local_ps3_launch(request)
+    try:
+        return rpcs3_manager.stop()
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Impossible d’arrêter RPCS3 : {exc}") from exc
 
 
 @app.get("/api/games")
