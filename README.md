@@ -12,7 +12,8 @@
 | SNES | Libretro | Moteur intégré ; tests réels à compléter |
 | Game Boy / Game Boy Color | Libretro | Moteur intégré ; parcours réel à revalider |
 | Game Boy Advance | Libretro | Moteur intégré ; parcours réel à revalider |
-| PlayStation 3 | RPCS3 | Détection, validation de cible et lancement local opt-in ; aucun titre déclaré vérifié |\n| 33 systèmes rétro | Libretro | Registre central ; état réel dépend du cœur installé |\n| PS2, GameCube, Wii, Wii U, Switch, Xbox, Saturn, etc. | Moteurs externes | Répertoriés ; intégrations à réaliser |
+| PlayStation 3 | RPCS3 | Détection, validation de cible et lancement local opt-in ; aucun titre déclaré vérifié |\n| 33 systèmes rétro | Libretro | Registre central ; état réel dépend du cœur installé |\n| PS2, GameCube, Wii, Xbox, Xbox 360, PS Vita / PS TV | Moteurs externes | Détection et lancement local opt-in ; compatibilité à valider |
+| Wii U, Switch, Saturn, etc. | Moteurs externes | Répertoriés ; intégrations à réaliser |
 
 L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de façon stable. La compatibilité sera publiée titre par titre et selon le matériel testé.
 
