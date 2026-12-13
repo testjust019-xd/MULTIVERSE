@@ -60,7 +60,7 @@ Guide Codespaces : docs/CODESPACES-TESTS.md.
 
 ## Documents du projet
 
-- Plan de sortie du 18 décembre : docs/RELEASE-PLAN-2026-12-18.md
+- Registre et état des consoles : docs/CONSOLES.md\n- Plan de sortie du 18 décembre : docs/RELEASE-PLAN-2026-12-18.md
 - Architecture : docs/ARCHITECTURE.md
 - Périmètre V1 : docs/V1.md
 - Fonctions envisagées pour V2 : docs/V2-LIST.md
