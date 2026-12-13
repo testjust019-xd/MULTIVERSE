@@ -75,6 +75,19 @@ Ces plateformes sont maintenant répertoriées dans `core/app/external_consoles.
 
 Les noms ci-dessus sont des pistes d'intégration, pas des dépendances installées ni des garanties de compatibilité. Les plateformes récentes restent en recherche et ne sont pas annoncées comme jouables. MULTIVERSE ne fournit aucun jeu, firmware, BIOS ou clé propriétaire.
 
+## Premiers moteurs externes intégrés
+
+Dolphin (GameCube/Wii) et PCSX2 (PS2) disposent maintenant d'une détection d'installation et d'une passerelle de lancement locale :
+
+- `GET /api/external-engines` : état des moteurs Dolphin et PCSX2.
+- `GET /api/external-engines/{engine_id}/status` : état du processus.
+- `POST /api/external-engines/{engine_id}/launch` : lancement d'un fichier local.
+- `POST /api/external-engines/{engine_id}/stop` : arrêt du processus.
+
+Les identifiants de moteur sont `dolphin` et `pcsx2`. Le lancement est désactivé par défaut et exige une requête loopback ainsi que `MV_ENABLE_EXTERNAL_LAUNCH=1`. Les exécutables peuvent être indiqués via `MV_DOLPHIN` et `MV_PCSX2`, ou détectés dans le PATH.
+
+Formats acceptés par cette première passerelle : Dolphin (`.iso`, `.gcm`, `.wbfs`, `.rvz`, `.wia`, `.gcz`) ; PCSX2 (`.iso`). Le démarrage d'un émulateur ne garantit pas que le jeu fonctionne : BIOS, firmware, configuration, contrôles et compatibilité restent à valider sur chaque jeu. Aucun jeu, BIOS ou firmware n'est fourni.
+
 ## PlayStation 3
 
 La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration séparée avec RPCS3 : détection de l'exécutable, validation de la cible de démarrage et gestion contrôlée du processus. La page d'accueil affiche l'état de RPCS3 et propose les commandes locales de lancement/arrêt. Le lancement reste désactivé par défaut et exige `MV_ENABLE_PS3_LAUNCH=1`. Le jeu s'ouvre dans RPCS3 sur le PC ; le flux vidéo/audio RPCS3 vers le navigateur et la validation de jeux réels restent des travaux distincts.
