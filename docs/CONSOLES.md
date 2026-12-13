@@ -33,6 +33,28 @@ Ce document décrit les systèmes inscrits dans le registre technique. **Inscrit
 
 Les formats ambigus comme `.bin` ne sont pas scannés automatiquement. Les formats disque partagés entre plusieurs systèmes, notamment `.cue` et `.chd`, restent affectés au parcours existant PS1 jusqu'à la mise en place d'un import guidé permettant de choisir le système.
 
+## Plateformes nécessitant un moteur externe
+
+Ces plateformes sont maintenant répertoriées dans `core/app/external_consoles.py` et exposées par `GET /api/consoles` dans le champ `external_consoles`. Elles restent explicitement non prises en charge tant que leur moteur n'est pas intégré.
+
+| Plateforme | Moteur candidat / piste | État |
+|---|---|---|
+| Sega Saturn | Mednafen / Beetle Saturn | Intégration requise |
+| PlayStation 2 | PCSX2 | Intégration requise |
+| GameCube | Dolphin | Intégration requise |
+| Wii | Dolphin | Intégration requise |
+| Nintendo 3DS | Azahar | Intégration requise |
+| Wii U | Cemu | Intégration requise |
+| Nintendo Switch | Moteur compatible à sélectionner | Intégration requise |
+| Xbox originale | xemu | Intégration requise |
+| Xbox 360 | Xenia | Intégration requise |
+| PlayStation 4 | Piste expérimentale à évaluer | Recherche requise |
+| Xbox One | Aucun moteur retenu | Recherche requise |
+| PlayStation 5 | Aucun moteur retenu | Recherche requise |
+| Xbox Series X|S | Aucun moteur retenu | Recherche requise |
+
+Les noms ci-dessus sont des pistes d'intégration, pas des dépendances installées ni des garanties de compatibilité. Les plateformes récentes restent en recherche et ne sont pas annoncées comme jouables. MULTIVERSE ne fournit aucun jeu, firmware, BIOS ou clé propriétaire.
+
 ## PlayStation 3
 
 La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration séparée avec RPCS3 : détection de l'exécutable, validation de la cible de démarrage et gestion contrôlée du processus. La page d'accueil affiche l'état de RPCS3 et propose les commandes locales de lancement/arrêt. Le lancement reste désactivé par défaut et exige `MV_ENABLE_PS3_LAUNCH=1`. Le jeu s'ouvre dans RPCS3 sur le PC ; le flux vidéo/audio RPCS3 vers le navigateur et la validation de jeux réels restent des travaux distincts.
