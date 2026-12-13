@@ -19,6 +19,7 @@ from .progress import get_profile, get_game_progress, record_session
 from .catalog import list_catalog
 from .consoles import list_console_status
 from .external_consoles import list_external_console_status
+from .external_engines import list_engine_status, manager as external_engine_manager
 
 ROOT = Path(__file__).resolve().parents[2]
 GAMES_DIR = Path(os.environ.get("MV_GAMES", ROOT / "games"))
@@ -51,6 +52,10 @@ class Ps3LaunchRequest(BaseModel):
     executable: str | None = None
 
 
+class ExternalLaunchRequest(BaseModel):
+    game_path: str
+
+
 def _require_local_ps3_launch(request: Request):
     """Bloque le lancement RPCS3 depuis le réseau et exige une activation explicite."""
     host = request.client.host if request.client else ""
@@ -62,6 +67,54 @@ def _require_local_ps3_launch(request: Request):
         raise HTTPException(status_code=403, detail="Le lancement PS3 est réservé à cette machine.")
     if os.environ.get("MV_ENABLE_PS3_LAUNCH") != "1":
         raise HTTPException(status_code=403, detail="Active explicitement MV_ENABLE_PS3_LAUNCH=1 pour autoriser le lancement PS3.")
+
+
+def _require_local_external_launch(request: Request):
+    """Réserve les lancements externes à la machine locale et au mode opt-in."""
+    host = request.client.host if request.client else ""
+    try:
+        is_loopback = ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_loopback = host == "localhost"
+    if not is_loopback:
+        raise HTTPException(status_code=403, detail="Le lancement externe est réservé à cette machine.")
+    if os.environ.get("MV_ENABLE_EXTERNAL_LAUNCH") != "1":
+        raise HTTPException(status_code=403, detail="Active explicitement MV_ENABLE_EXTERNAL_LAUNCH=1 pour autoriser les lancements externes.")
+
+
+@app.get("/api/external-engines")
+def external_engine_status():
+    return {"engines": list_engine_status()}
+
+
+@app.get("/api/external-engines/{engine_id}/status")
+def external_engine_process_status(engine_id: str):
+    try:
+        return external_engine_manager.status(engine_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/external-engines/{engine_id}/launch")
+def launch_external_game(engine_id: str, payload: ExternalLaunchRequest, request: Request):
+    _require_local_external_launch(request)
+    try:
+        return external_engine_manager.start(engine_id, payload.game_path)
+    except (ValueError, FileNotFoundError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Impossible de démarrer le moteur externe : {exc}") from exc
+
+
+@app.post("/api/external-engines/{engine_id}/stop")
+def stop_external_game(engine_id: str, request: Request):
+    _require_local_external_launch(request)
+    try:
+        return external_engine_manager.stop(engine_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Impossible d’arrêter le moteur externe : {exc}") from exc
 
 
 @app.get("/api/ps3/status")
@@ -108,7 +161,7 @@ def game_progress():
 @app.get("/api/consoles")
 def console_status():
     """Registre des consoles et détection des cœurs Libretro installés."""
-    return {"consoles": list_console_status(CORES_DIRS), "external_consoles": list_external_console_status(), "ps3": inspect_rpcs3()}
+    return {"consoles": list_console_status(CORES_DIRS), "external_consoles": list_external_console_status(), "external_engines": list_engine_status(), "ps3": inspect_rpcs3()}
 
 
 @app.get("/api/catalog")
