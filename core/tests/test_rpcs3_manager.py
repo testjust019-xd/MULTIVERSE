@@ -32,7 +32,7 @@ class Rpcs3ManagerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             executable, game = self.make_inputs(tmp)
             manager = Rpcs3Manager()
-            result = manager.start(game.parent.parent.parent.parent, executable)
+            result = manager.start(game.parents[2], executable)
             self.assertTrue(result["running"])
             self.assertEqual(result["pid"], 4321)
             args, kwargs = popen.call_args
@@ -49,7 +49,7 @@ class Rpcs3ManagerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             executable, game = self.make_inputs(tmp)
             manager = Rpcs3Manager()
-            game_root = game.parents[3]
+            game_root = game.parents[2]
             manager.start(game_root, executable)
             with self.assertRaises(RuntimeError):
                 manager.start(game_root, executable)
@@ -65,7 +65,7 @@ class Rpcs3ManagerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             executable, game = self.make_inputs(tmp)
             manager = Rpcs3Manager()
-            manager.start(game.parents[3], executable)
+            manager.start(game.parents[2], executable)
             result = manager.stop()
             process.terminate.assert_called_once()
             process.wait.assert_called_once_with(timeout=5)
