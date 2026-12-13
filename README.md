@@ -1,64 +1,82 @@
 # MULTIVERSE
 
-Plateforme open source qui lance des consoles et des systèmes depuis un navigateur : image, son, clavier et manette.
+**MULTIVERSE** est une plateforme locale de jeu accessible depuis un navigateur. Le serveur tourne sur ton PC et diffuse l'image et le son vers l'interface web.
 
-**Version actuelle : V1 en construction.** La V1 fait une seule chose : jouer à des consoles légères (NES, SNES, Game Boy, GBA) en local, via une page web, avec un seul utilisateur.
+> **État : développement actif — objectif de publication : 18 décembre 2026.** Les fonctions et consoles sont annoncées selon leur niveau réel de validation.
 
-## Règles du projet
+## Plateformes
 
-1. La V1 est verrouillée : son périmètre est dans `docs/V1.md` et ne change plus.
-2. Une idée nouvelle va dans `docs/V2-LIST.md`, pas dans le code de la V1.
-3. Terminé = le critère de fin de `docs/V1.md` testé à la main, puis un tag Git.
-4. Aucun BIOS, firmware ni jeu n'est embarqué : tu fournis les tiens, obtenus légalement.
+| Plateforme | Moteur | État |
+|---|---|---|
+| NES | Libretro | Moteur intégré ; parcours réel à revalider |
+| SNES | Libretro | Moteur intégré ; tests réels à compléter |
+| Game Boy / Game Boy Color | Libretro | Moteur intégré ; parcours réel à revalider |
+| Game Boy Advance | Libretro | Moteur intégré ; parcours réel à revalider |
+| PlayStation 3 | RPCS3 | Détection, validation de cible et lancement local opt-in ; aucun titre déclaré vérifié |\n| 33 systèmes rétro | Libretro | Registre central ; état réel dépend du cœur installé |\n| PS2, GameCube, Wii, Xbox, Xbox 360, PS Vita / PS TV | Moteurs externes | Détection et lancement local opt-in ; compatibilité à valider |
+| Wii U, Switch, Saturn, etc. | Moteurs externes | Répertoriés ; intégrations à réaliser |
 
-## Structure
+L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de façon stable. La compatibilité sera publiée titre par titre et selon le matériel testé.
 
-```
-docs/       ARCHITECTURE, V1, V2-LIST
-core/       serveur Python (FastAPI)
-  app/main.py                 API et WebSocket de jeu (pas encore lancé, voir État)
-  app/session.py              session de jeu : boucle du moteur, protocole, sauvegarde d'état
-  app/library.py              liste des jeux d'un dossier
-  app/cores.py                quel cœur libretro pour quelle console
-  app/engines/base.py         interface Moteur
-  app/engines/libretro.py     moteur de la V1 (validé avec un vrai cœur NES)
-web/        interface (liste, lecteur, clavier, manette, sauvegarde d'état)
-spike/      test de faisabilité
-games/      tes jeux (ignorés par Git)
-cores/      tes cœurs libretro, fichiers *_libretro.so (ignorés par Git)
-bios/       tes BIOS (ignorés par Git)
-saves/      tes sauvegardes d'état (ignorées par Git)
-```
+## Fonctions présentes
 
-## Lancer le serveur
+- Serveur FastAPI et lecteur navigateur via WebSocket.
+- Registre central de 33 systèmes Libretro et 24 plateformes externes planifiées, détection des cœurs Libretro installés, contrôle des extensions annoncées par chaque cœur au chargement et bibliothèque locale multi-extensions (NES, SNES, Game Boy, GBA, PS1, PSP, N64, Sega, Atari, PC Engine, Dreamcast).\n- Route `GET /api/consoles` : moteurs Libretro détectés, plateformes externes listées séparément et PS3 via RPCS3. Les plateformes externes ne sont pas présentées comme jouables.
+- Catalogue de découverte de jeux réels, séparé de la bibliothèque installée ; les fiches catalogue ne promettent pas le lancement.
+- Moteur Libretro avec gestion de l'image, du clavier, de la manette et des états de sauvegarde.
+- Rapport matériel via GET /api/system.
+- Détection RPCS3, validation des chemins de démarrage PS3 et gestion contrôlée de son processus.
+- Détection et lancement local opt-in de Dolphin (GameCube/Wii), PCSX2 (PS2), xemu (Xbox) et Xenia (Xbox 360), avec validation des formats et arrêt contrôlé ; lancement réseau interdit et activation désactivée par défaut.
+- API PS3 locale désactivée par défaut : GET /api/ps3/status, POST /api/ps3/launch, POST /api/ps3/stop.
+- Intégration continue GitHub Actions pour compilation Python et tests unitaires.
 
-```bash
-pip install -r requirements.txt
-cd core
-uvicorn app.main:app --reload
-```
+## Démarrage
 
-Puis ouvre `http://127.0.0.1:8000`.
+À la racine du dépôt :
 
-- **Jeux :** mets-les dans `games/` (extensions `.nes`, `.sfc`, `.smc`, `.gb`, `.gbc`, `.gba`).
-- **Cœurs :** mets les fichiers `*_libretro.so` dans `cores/`. Le serveur cherche aussi dans `/usr/lib/x86_64-linux-gnu/libretro` et deux autres emplacements courants. Noms reconnus : `fceumm` ou `nestopia` (NES), `snes9x` (SNES), `gambatte` ou `mgba` (Game Boy), `mgba` (GBA).
-- **Autres dossiers :** variables `MV_GAMES`, `MV_CORES`, `MV_BIOS`, `MV_SAVES`. Qualité JPEG : `MV_JPEG_QUALITY` (80 par défaut ; plus bas = moins de débit).
-- Un jeu dont la console n'a pas de cœur apparaît avec le bouton Jouer grisé.
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    cd core
+    uvicorn app.main:app --reload
+
+Ouvre ensuite http://127.0.0.1:8000.
+
+Place tes propres fichiers de jeux dans games/ et les cœurs Libretro compatibles `*_libretro.so` dans cores/. Les extensions reconnues sont centralisées dans `core/app/consoles.py`. Les BIOS requis doivent être fournis séparément par l'utilisateur.
+
+## Configuration PS3
+
+RPCS3 doit être installé séparément. Le lancement depuis MULTIVERSE est désactivé par défaut et limité aux requêtes locales. Pour l'activer explicitement dans ton environnement :
+
+    export MV_ENABLE_PS3_LAUNCH=1
+
+Ne publie pas le serveur sur un réseau avec cette option activée. MULTIVERSE ne fournit ni jeux, ni BIOS, ni firmware, ni clés propriétaires.
 
 ## Tests
 
-```bash
-cd core
-python -m unittest discover -s tests   # le test libretro compile un faux cœur : il faut gcc, sinon il est ignoré
-```
+    cd core
+    python -m unittest discover -s tests -v
 
-## État
+Le workflow GitHub Actions exécute aussi la compilation Python et les tests sur les pushes et les pull requests. Un test automatisé simulant RPCS3 ne prouve pas qu'un jeu PS3 démarre réellement.
 
-- [~] Test de faisabilité : image et touches validées avec un vrai jeu NES, reste le son (voir `spike/README.md`)
-- [x] Moteur libretro : validé avec un vrai cœur NES (image et touches)
-- [x] Liste des jeux et bouton Jouer : serveur lancé et validé chez toi
-- [x] Clavier validé chez toi ; manette codée et testée avec une fausse manette, pas encore avec une vraie
-- [x] Sauvegarde et chargement d'état : validés chez toi avec un vrai cœur
-- [ ] Critère de fin testé, tag `v0.1.0`
+Guide Codespaces : docs/CODESPACES-TESTS.md.
 
-La licence reste à choisir, après vérification de celles des cœurs libretro retenus.
+## Documents du projet
+
+- Registre et état des consoles : docs/CONSOLES.md\n- Plan de sortie du 18 décembre : docs/RELEASE-PLAN-2026-12-18.md
+- Architecture : docs/ARCHITECTURE.md
+- Périmètre V1 : docs/V1.md
+- Fonctions envisagées pour V2 : docs/V2-LIST.md
+
+## Critères de publication
+
+Une plateforme n'est annoncée comme prise en charge qu'après des essais adaptés. Pour chaque console : démarrage, image, audio, commandes, sauvegarde et stabilité. Pour la PS3, il faut en plus une machine compatible RPCS3 et des titres de test légitimement obtenus.
+
+La version finale ne sera taguée qu'après vérification des tests automatisés, des essais pratiques et des licences des dépendances.
+
+## Catalogue et pochettes
+
+Le catalogue éditorial est servi par `GET /api/catalog` et reste distinct des jeux réellement présents dans `games/`. Les fiches catalogue indiquent les plateformes annoncées et ne sont jamais marquées comme installées ou jouables automatiquement. Pour récupérer des illustrations communautaires depuis SteamGridDB, configure une clé API côté serveur dans `MV_STEAMGRIDDB_API_KEY`. La clé ne doit jamais être publiée dans le dépôt. Sans clé ou si le service est indisponible, MULTIVERSE affiche le titre du jeu dans un visuel de remplacement. Les illustrations communautaires ne sont pas garanties officielles.
+
+## Gaming XP
+
+MULTIVERSE conserve localement la progression du joueur dans `data/progress.sqlite3` (modifiable avec `MV_PROGRESS_DB`). Le profil affiche le niveau, les XP cumulés, les jeux joués, les sessions et le temps de jeu. Chaque session Libretro démarrée rapporte 5 XP, puis 1 XP par minute écoulée. Les routes `GET /api/profile` et `GET /api/progress` exposent ces statistiques à l'interface locale. Ce premier raccordement concerne les sessions Libretro dans le navigateur ; RPCS3 et les autres moteurs seront connectés au même système dans leurs intégrations respectives.

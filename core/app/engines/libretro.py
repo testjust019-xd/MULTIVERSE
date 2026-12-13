@@ -77,6 +77,18 @@ POLL_CB = C.CFUNCTYPE(None)
 INPUT_CB = C.CFUNCTYPE(C.c_int16, C.c_uint, C.c_uint, C.c_uint, C.c_uint)
 
 
+def extension_supported(valid_extensions, extension):
+    """Vérifie l'extension contre la liste déclarée par le cœur libretro."""
+    if not valid_extensions:
+        return True  # certains cœurs ne publient pas cette métadonnée
+    declared = {
+        "." + item.strip().lower().lstrip(".")
+        for item in valid_extensions.split("|")
+        if item.strip()
+    }
+    return extension.lower() in declared
+
+
 def convert_to_rgb(raw, width, height, pitch, fmt):
     """Convertit l'image brute d'un cœur en octets RGB (3 par pixel), en ignorant le bourrage de fin de ligne."""
     if fmt == PIXEL_XRGB8888:
@@ -94,7 +106,15 @@ def convert_to_rgb(raw, width, height, pitch, fmt):
 
 class LibretroEngine(Engine):
     name = "libretro"
-    consoles = frozenset({"NES", "SNES", "Game Boy", "Game Boy Color", "GBA"})
+    consoles = frozenset({
+        "NES", "FDS", "SG-1000", "Pokémon Mini", "SNES", "Game Boy",
+        "Game Boy Color", "GBA", "Nintendo DS", "Virtual Boy", "PlayStation",
+        "PSP", "Nintendo 64", "Mega Drive", "Master System", "Game Gear",
+        "Atari 2600", "Atari 5200", "Atari 7800", "Atari Lynx", "Atari Jaguar",
+        "Vectrex", "ColecoVision", "Intellivision", "MSX", "ZX Spectrum",
+        "Commodore 64", "PC Engine", "WonderSwan", "WonderSwan Color",
+        "Neo Geo Pocket", "Neo Geo Pocket Color", "Dreamcast",
+    })
 
     def __init__(self, core_path, system_dir=None, save_dir=None):
         self.core_path = Path(core_path)
@@ -202,6 +222,16 @@ class LibretroEngine(Engine):
         sysinfo = SystemInfo()
         lib.retro_get_system_info(C.byref(sysinfo))
         game_path = Path(game_path)
+        valid_extensions = (sysinfo.valid_extensions or b"").decode("ascii", errors="ignore")
+        if not extension_supported(valid_extensions, game_path.suffix):
+            lib.retro_deinit()
+            self._lib = None
+            declared = ", ".join("." + item for item in valid_extensions.split("|") if item)
+            raise RuntimeError(
+                f"Le cœur {self.core_path.name} ne déclare pas le format "
+                f"{game_path.suffix or '(sans extension)'}. Formats annoncés : "
+                f"{declared or 'non renseignés'}."
+            )
         self._game_path = str(game_path).encode()
         info = GameInfo(path=self._game_path, data=None, size=0, meta=None)
         if not sysinfo.need_fullpath:  # le cœur veut le contenu du fichier, pas son chemin

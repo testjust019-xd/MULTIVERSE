@@ -38,6 +38,267 @@ function setStatus(text) {
   statusEl.textContent = text;
 }
 
+// --- consoles et moteurs -----------------------------------------------------------------------
+
+async function loadConsoles() {
+  const root = $("platforms");
+  try {
+    const response = await fetch("/api/consoles");
+    if (!response.ok) throw new Error("console registry unavailable");
+    const data = await response.json();
+    root.textContent = "";
+
+    const addCard = (nameText, engineText, stateText, ready = false) => {
+      const card = document.createElement("article");
+      card.className = "platform";
+      const name = document.createElement("strong");
+      name.textContent = nameText;
+      const engine = document.createElement("small");
+      engine.textContent = engineText;
+      const state = document.createElement("small");
+      state.textContent = stateText;
+      state.style.display = "block";
+      state.style.marginTop = "5px";
+      state.style.color = ready ? "#75dfb0" : "#f3c77a";
+      card.append(name, engine, state);
+      root.append(card);
+    };
+
+    for (const consoleInfo of data.consoles || []) {
+      addCard(
+        consoleInfo.name,
+        consoleInfo.short_name + " · " + consoleInfo.engine,
+        consoleInfo.core_installed ? "Moteur détecté : " + consoleInfo.core : "Moteur à installer",
+        Boolean(consoleInfo.core_installed)
+      );
+    }
+
+    const externalEngines = data.external_engines || [];
+    for (const consoleInfo of data.external_consoles || []) {
+      const engineList = (consoleInfo.engine_candidates || []).join(" / ");
+      const engine = externalEngines.find((item) => item.platforms.includes(consoleInfo.id));
+      let state;
+      if (engine && engine.installed) {
+        state = engine.name + " détecté · lancement local disponible après activation";
+      } else if (consoleInfo.status === "research_required") {
+        state = "Recherche nécessaire · non jouable dans MULTIVERSE";
+      } else {
+        state = "Intégration moteur à réaliser · moteur non détecté";
+      }
+      addCard(
+        consoleInfo.name,
+        consoleInfo.short_name + " · " + (engineList || "Moteur à étudier"),
+        state,
+        Boolean(engine && engine.installed)
+      );
+    }
+
+    const ps3Ready = Boolean(data.ps3 && data.ps3.installed);
+    addCard(
+      "Sony PlayStation 3",
+      "PS3 · RPCS3",
+      ps3Ready ? "RPCS3 détecté · intégration locale séparée" : "RPCS3 non détecté",
+      ps3Ready
+    );
+
+    const ready = (data.consoles || []).filter((item) => item.core_installed).length;
+    const libretroCount = (data.consoles || []).length;
+    const externalCount = (data.external_consoles || []).length;
+    $("console-status").textContent = ready + " moteur(s) Libretro détecté(s) sur " +
+      libretroCount + " systèmes ; " + externalCount +
+      " plateformes externes répertoriées. Détection ≠ compatibilité validée.";
+  } catch (err) {
+    root.textContent = "";
+    $("console-status").textContent = "Impossible de charger l'état des consoles.";
+  }
+}
+
+// --- gestion locale PlayStation 3 / RPCS3 -----------------------------------------------------
+
+async function loadPs3Status() {
+  const label = $("ps3-status");
+  try {
+    const response = await fetch("/api/ps3/status");
+    if (!response.ok) throw new Error("status unavailable");
+    const data = await response.json();
+    const installed = Boolean(data.installation && data.installation.installed);
+    $("ps3-launch").disabled = !installed || !data.enabled || data.running;
+    $("ps3-stop").disabled = !data.running || !data.enabled;
+    if (!installed) {
+      label.textContent = "RPCS3 non détecté. Configure MV_RPCS3 ou installe RPCS3 séparément.";
+    } else if (!data.enabled) {
+      label.textContent = "RPCS3 détecté : " + data.installation.executable +
+        ". Lancement désactivé par défaut : active MV_ENABLE_PS3_LAUNCH=1 sur le serveur local.";
+    } else if (data.running) {
+      label.textContent = "RPCS3 en cours · PID " + data.pid + " · cible : " + (data.game || "inconnue");
+    } else {
+      label.textContent = "RPCS3 prêt · " + data.installation.executable + ". Aucun jeu lancé.";
+    }
+  } catch (err) {
+    label.textContent = "État RPCS3 indisponible depuis cette connexion.";
+    $("ps3-launch").disabled = true;
+    $("ps3-stop").disabled = true;
+  }
+}
+
+async function launchPs3() {
+  const gamePath = $("ps3-game-path").value.trim();
+  if (!gamePath) {
+    $("ps3-status").textContent = "Indique le chemin local du jeu PS3.";
+    return;
+  }
+  $("ps3-launch").disabled = true;
+  $("ps3-status").textContent = "Demande de lancement RPCS3…";
+  try {
+    const response = await fetch("/api/ps3/launch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ game_path: gamePath })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Lancement refusé.");
+    $("ps3-status").textContent = "RPCS3 démarré · PID " + data.pid +
+      ". Le jeu s'ouvre sur le PC, pas encore dans le lecteur web.";
+    await loadPs3Status();
+  } catch (err) {
+    $("ps3-status").textContent = "Lancement impossible : " + err.message;
+    await loadPs3Status();
+  }
+}
+
+async function stopPs3() {
+  $("ps3-stop").disabled = true;
+  try {
+    const response = await fetch("/api/ps3/stop", { method: "POST" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Arrêt refusé.");
+    $("ps3-status").textContent = "RPCS3 arrêté.";
+  } catch (err) {
+    $("ps3-status").textContent = "Arrêt impossible : " + err.message;
+  }
+  await loadPs3Status();
+}
+
+$("ps3-launch").addEventListener("click", launchPs3);
+$("ps3-stop").addEventListener("click", stopPs3);
+$("ps3-refresh").addEventListener("click", loadPs3Status);
+
+// --- catalogue éditorial ----------------------------------------------------------------------
+
+let catalogGames = [];
+
+function renderCatalog(query = "") {
+  const root = $("catalog");
+  const term = query.trim().toLocaleLowerCase();
+  const filtered = catalogGames.filter((game) =>
+    [game.title, game.year, ...game.genres, ...game.platforms].join(" ").toLocaleLowerCase().includes(term)
+  );
+  root.textContent = "";
+  for (const game of filtered) {
+    const card = document.createElement("article");
+    card.className = "catalog-card";
+    const cover = document.createElement("div");
+    cover.className = "catalog-cover";
+    const fallback = () => {
+      const node = document.createElement("div");
+      node.className = "cover-fallback";
+      node.textContent = game.title;
+      cover.append(node);
+    };
+    if (game.cover_url) {
+      const image = document.createElement("img");
+      image.src = game.cover_url;
+      image.alt = "Illustration communautaire de " + game.title;
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.onerror = () => { image.remove(); fallback(); };
+      cover.append(image);
+    } else fallback();
+    const info = document.createElement("div");
+    info.className = "catalog-info";
+    const title = document.createElement("h3");
+    title.textContent = game.title;
+    const meta = document.createElement("div");
+    meta.className = "catalog-meta";
+    meta.textContent = game.year + " · " + game.genres.join(" / ");
+    const description = document.createElement("p");
+    description.className = "catalog-description";
+    description.textContent = game.description;
+    const platforms = document.createElement("div");
+    platforms.className = "platform-tags";
+    for (const platform of game.platforms) {
+      const tag = document.createElement("span");
+      tag.className = "platform-tag";
+      tag.textContent = platform;
+      platforms.append(tag);
+    }
+    const state = document.createElement("div");
+    state.className = "catalog-status";
+    state.textContent = "Catalogue · non installé dans MULTIVERSE";
+    info.append(title, meta, description, platforms, state);
+    card.append(cover, info);
+    root.append(card);
+  }
+  $("catalog-status").textContent = filtered.length
+    ? filtered.length + " jeu(x) dans le catalogue. Une fiche catalogue ne signifie pas que le jeu est installé ou pris en charge."
+    : "Aucun jeu ne correspond à cette recherche.";
+}
+
+async function loadCatalog() {
+  try {
+    const response = await fetch("/api/catalog");
+    if (!response.ok) throw new Error("catalogue unavailable");
+    const data = await response.json();
+    catalogGames = data.games || [];
+    renderCatalog($("catalog-search").value);
+  } catch (err) {
+    $("catalog-status").textContent = "Le catalogue est momentanément indisponible.";
+  }
+}
+
+$("catalog-search").addEventListener("input", (event) => renderCatalog(event.target.value));
+
+// --- progression XP ---------------------------------------------------------------------------
+
+async function loadProfile() {
+  try {
+    const [profileResponse, progressResponse] = await Promise.all([
+      fetch("/api/profile"), fetch("/api/progress")
+    ]);
+    if (!profileResponse.ok || !progressResponse.ok) return;
+    const profile = await profileResponse.json();
+    const progress = await progressResponse.json();
+    $("xp-level").textContent = profile.level;
+    $("xp-total").textContent = profile.xp.toLocaleString("fr-FR");
+    $("xp-games").textContent = profile.games_played;
+    $("xp-sessions").textContent = profile.sessions;
+    $("xp-hours").textContent = (profile.total_seconds / 3600).toFixed(1).replace(".", ",") + " h";
+    $("xp-next").textContent = profile.level_xp + " / " + profile.next_level_xp + " XP vers le niveau suivant";
+    $("xp-fill").style.width = (profile.level_xp / profile.next_level_xp * 100) + "%";
+    $("xp-progress").setAttribute("aria-valuenow", profile.level_xp);
+    const items = $("xp-game-list");
+    items.textContent = "";
+    if (!progress.games.length) {
+      const empty = document.createElement("li");
+      empty.className = "muted";
+      empty.textContent = "Tes statistiques apparaîtront après tes premières parties.";
+      items.append(empty);
+    } else {
+      for (const game of progress.games.slice(0, 5)) {
+        const item = document.createElement("li");
+        const label = document.createElement("strong");
+        label.textContent = game.game_name + " · " + game.console;
+        const value = document.createElement("span");
+        value.textContent = game.xp + " XP";
+        item.append(label, value);
+        items.append(item);
+      }
+    }
+  } catch (err) {
+    console.warn("Progression XP indisponible", err);
+  }
+}
+
 // --- liste des jeux ---------------------------------------------------------------------------
 
 async function loadGames() {
@@ -45,6 +306,7 @@ async function loadGames() {
     const res = await fetch("/api/games");
     const data = await res.json();
     list.textContent = "";
+    $("empty").style.display = data.games.length === 0 ? "block" : "none";
     if (data.games.length === 0) {
       setStatus("Aucun jeu trouvé. Mets tes fichiers dans le dossier games/.");
       return;
@@ -63,9 +325,14 @@ async function loadGames() {
       const button = document.createElement("button");
       button.textContent = "Jouer";
       button.disabled = !game.playable;
-      button.title = game.playable ? "" : "Aucun cœur libretro pour cette console";
+      button.title = game.playable
+        ? "Cœur détecté : " + game.core + ". Le format sera vérifié au chargement."
+        : "Aucun cœur libretro détecté pour cette console";
       button.onclick = () => play(game);
-      li.append(name, consoleName, button);
+      const engine = document.createElement("span");
+      engine.className = "console";
+      engine.textContent = game.core ? "Moteur : " + game.core : "Moteur manquant";
+      li.append(name, consoleName, engine, button);
       list.append(li);
     }
   } catch (err) {
@@ -120,6 +387,7 @@ function endGame() {
   $("library").style.display = "block";
   if (wasPlaying && !statusEl.textContent.startsWith("Erreur")) setStatus("Partie terminée.");
   loadGames();
+  loadProfile();
 }
 
 function onMessage(ev) {
@@ -245,4 +513,8 @@ $("save").onclick = () => send("save");
 $("load").onclick = () => send("load");
 $("stop").onclick = () => { if (ws) ws.close(); };
 
+loadConsoles();
+loadPs3Status();
 loadGames();
+loadProfile();
+loadCatalog();

@@ -3,48 +3,171 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MULTIVERSE</title>
+  <meta name="theme-color" content="#090b12">
+  <title>MULTIVERSE — Play beyond limits</title>
   <style>
-    :root { --bg: #0e0e10; --fg: #f0f0f0; --muted: #8a8a90; --line: #2a2a2e; --accent: #d97757; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
-    main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
-    h1 { font-size: 22px; margin: 0 0 4px; }
-    p.sub { color: var(--muted); margin: 0 0 24px; }
-    ul { list-style: none; padding: 0; margin: 0; }
-    li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    li .name { flex: 1; }
-    li .console { color: var(--muted); font-size: 14px; }
-    button { background: var(--accent); color: #111; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
-    button.quiet { background: #26262a; color: var(--fg); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    #status { margin-top: 16px; color: var(--muted); min-height: 1.5em; }
-    #player { display: none; }
-    #player h2 { font-size: 18px; margin: 0 0 12px; }
-    #screen { width: 100%; max-width: 768px; background: #000; image-rendering: pixelated; display: block; margin-bottom: 12px; }
-    .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .keys { color: var(--muted); font-size: 14px; }
+    :root { color-scheme: dark; --bg:#090b12; --panel:#111723; --panel2:#151f2d; --fg:#f4f6fb; --muted:#9aa7ba; --line:#263246; --accent:#8b7cff; --cyan:#54d8e8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--fg); background:radial-gradient(ellipse at 78% 0%,#25204b 0,transparent 36%),radial-gradient(ellipse at 5% 35%,#123342 0,transparent 28%),var(--bg); font:15px/1.55 Inter,ui-sans-serif,system-ui,sans-serif; }
+    main { width:min(1120px,100% - 36px); margin:0 auto; padding:28px 0 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:48px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:850; letter-spacing:.13em; }
+    .mark { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--cyan)); color:#071018; font-size:20px; }
+    .local { color:var(--muted); font-size:13px; border:1px solid var(--line); border-radius:99px; padding:6px 12px; }
+    .hero { position:relative; overflow:hidden; padding:clamp(26px,5vw,56px); border:1px solid #3a4162; border-radius:28px; background:linear-gradient(115deg,rgba(30,37,62,.96),rgba(14,27,39,.92)); box-shadow:0 24px 90px #0007; }
+    .hero:after { content:""; position:absolute; width:340px; height:340px; right:-90px; top:-150px; border-radius:50%; border:1px solid #ffffff20; box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05; pointer-events:none; }
+    .eyebrow { color:var(--cyan); font-size:12px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { max-width:720px; margin:14px 0 12px; font-size:clamp(38px,7vw,68px); line-height:1.02; letter-spacing:-.055em; }
+    .hero p { max-width:620px; color:#c0cada; margin:0; font-size:17px; }
+    .hero-foot { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:28px; }
+    .pill { padding:7px 12px; border:1px solid #ffffff25; border-radius:99px; color:#d8e1f1; font-size:12px; background:#ffffff08; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:38px 0 16px; }
+    h2 { margin:0; font-size:21px; letter-spacing:-.02em; }
+    .muted { color:var(--muted); font-size:13px; }
+    .platforms { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+    .platform { padding:17px; border:1px solid var(--line); border-radius:17px; background:linear-gradient(145deg,var(--panel2),var(--panel)); }
+    .platform .symbol { font-size:24px; margin-bottom:9px; }
+    .platform strong { display:block; font-size:14px; }
+    .platform small { color:var(--muted); }
+    .console-manager { margin-top:18px; padding:20px; border:1px solid var(--line); border-radius:18px; background:#101722d9; }
+    .console-manager p { color:var(--muted); font-size:13px; margin:8px 0 14px; }
+    .console-controls { display:flex; flex-wrap:wrap; gap:9px; }
+    .console-controls input { flex:1 1 280px; min-width:0; padding:11px 13px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--fg); font:inherit; }
+    .console-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    #ps3-status { margin-top:12px; min-height:1.5em; color:var(--muted); font-size:13px; }
+    .xp-panel { margin-top:24px; padding:20px; border:1px solid #3a4162; border-radius:20px; background:linear-gradient(120deg,#171d35,#111c29); }
+    .xp-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .xp-total { font-size:clamp(28px,5vw,42px); font-weight:850; letter-spacing:-.05em; }
+    .xp-track { height:9px; margin-top:14px; border-radius:99px; overflow:hidden; background:#293249; }
+    .xp-fill { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--cyan)); transition:width .3s ease; }
+    .xp-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:16px; }
+    .xp-stat { padding:12px; border:1px solid var(--line); border-radius:12px; background:#ffffff08; }
+    .xp-stat strong { display:block; font-size:20px; }
+    .xp-stat span { color:var(--muted); font-size:11px; }
+    .progress-list { margin:12px 0 0; padding:0; list-style:none; }
+    .progress-list li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .progress-list li:last-child { border:0; }
+    .catalog-tools { display:flex; gap:10px; margin-bottom:14px; }
+    .catalog-tools input { flex:1; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--fg); font:inherit; }
+    .catalog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:16px; }
+    .catalog-card { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg,var(--panel2),var(--panel)); }
+    .catalog-cover { display:grid; place-items:center; position:relative; aspect-ratio:3/4; overflow:hidden; background:radial-gradient(circle at 70% 25%,#45406e,#18263b 58%,#101722); }
+    .catalog-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+    .catalog-cover .cover-fallback { padding:16px; text-align:center; font-weight:900; font-size:22px; line-height:1.05; letter-spacing:-.04em; }
+    .catalog-info { padding:12px; }
+    .catalog-info h3 { margin:0 0 5px; font-size:14px; }
+    .catalog-meta { color:var(--muted); font-size:11px; }
+    .catalog-description { margin:8px 0; color:#c0cada; font-size:12px; min-height:54px; }
+    .platform-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .platform-tag { padding:3px 7px; border-radius:99px; background:#ffffff0c; border:1px solid var(--line); color:#c6d0e0; font-size:10px; }
+    .catalog-status { display:inline-block; margin-top:9px; color:#f3c77a; font-size:11px; font-weight:700; }
+    .cover-art { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:3/4; display:flex; flex-direction:column; justify-content:space-between; padding:15px; border:1px solid #ffffff24; border-radius:15px; box-shadow:0 14px 28px #0005; }
+    .cover-art:before,.cover-art:after { content:""; position:absolute; z-index:-1; pointer-events:none; }
+    .cover-art:before { width:150%; height:58%; left:-22%; top:22%; border:2px solid #ffffff55; border-radius:50%; transform:rotate(-28deg); box-shadow:0 0 0 13px #ffffff10,0 0 0 27px #ffffff0a; }
+    .cover-art:after { width:150px; height:150px; right:-40px; bottom:-38px; border-radius:50%; background:#ffffff20; filter:blur(2px); }
+    .cover-art .studio { font-size:9px; letter-spacing:.2em; font-weight:900; }
+    .cover-art strong { display:block; font-size:clamp(19px,2.4vw,28px); line-height:.95; letter-spacing:-.06em; text-transform:uppercase; text-shadow:0 3px 14px #0008; }
+    .cover-art small { font-size:9px; letter-spacing:.18em; font-weight:800; }
+    .cover-neon { background:radial-gradient(circle at 65% 42%,#ffbd5b 0 5%,transparent 6%),linear-gradient(145deg,#27164f,#e34e72 54%,#ffb35d); }
+    .cover-neon:before { border-color:#ffe3b0aa; transform:rotate(38deg); }
+    .cover-abyss { background:radial-gradient(ellipse at 50% 48%,#38d7db 0 4%,transparent 5%),linear-gradient(155deg,#061c38,#075b76 55%,#0b122c); }
+    .cover-abyss:before { width:100%; height:100%; top:8%; left:8%; border-radius:45%; transform:rotate(18deg); }
+    .cover-pixel { background:linear-gradient(135deg,#253c2c,#6c9b48 48%,#d4b85d); }
+    .cover-pixel:before { width:90px; height:90px; top:30%; left:28%; border:0; border-radius:12px; background:repeating-linear-gradient(0deg,#f6e9a8 0 12px,#d78d48 12px 24px); box-shadow:0 0 0 12px #253c2c88; transform:rotate(45deg); }
+    .cover-orbit { background:radial-gradient(circle at 52% 47%,#ffe18b 0 7%,#ee8b55 8% 11%,transparent 12%),linear-gradient(145deg,#151b50,#4d3d92 55%,#e06b8c); }
+    .cover-orbit:before { width:140%; height:38%; top:38%; left:-20%; border-color:#fff0b5; transform:rotate(-35deg); }
+    .cover-caption { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-top:9px; }
+    .cover-caption strong { font-size:13px; }
+    .cover-caption span { color:var(--muted); font-size:11px; }
+    .library-panel { margin-top:14px; padding:22px; border:1px solid var(--line); border-radius:20px; background:#101722d9; }
+    #games { list-style:none; padding:0; margin:0; }
+    #games li { display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); }
+    #games li:last-child { border:0; }
+    #games .name { flex:1; font-weight:650; overflow-wrap:anywhere; }
+    #games .console { color:var(--muted); font-size:13px; }
+    button { background:linear-gradient(135deg,var(--accent),#6d9cff); color:white; border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; cursor:pointer; }
+    button.quiet { background:#202b3c; color:var(--fg); border:1px solid var(--line); }
+    button:disabled { opacity:.4; cursor:not-allowed; }
+    #empty { padding:24px 12px; text-align:center; }
+    #empty .empty-icon { font-size:32px; }
+    #empty h3 { margin:8px 0 4px; font-size:17px; }
+    #empty p { margin:0 auto 14px; max-width:500px; color:var(--muted); }
+    code { color:#c8c0ff; background:#25233b; border-radius:6px; padding:2px 6px; }
+    #status { margin:12px 0 0; color:var(--muted); min-height:1.5em; font-size:13px; }
+    #player { display:none; margin-top:20px; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--panel); }
+    #player h2 { margin-bottom:12px; }
+    #screen { width:100%; max-width:768px; background:#000; image-rendering:pixelated; display:block; margin:0 auto 14px; border-radius:10px; }
+    .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .keys { color:var(--muted); font-size:13px; }
+    footer { margin-top:36px; color:#748197; font-size:12px; text-align:center; }
+    @media(max-width:560px) { main { width:min(100% - 24px,1120px); padding-top:18px; } header { margin-bottom:28px; } .local { font-size:11px; } .library-panel { padding:15px; } #games li { flex-wrap:wrap; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>MULTIVERSE</h1>
-    <p class="sub">V1 : consoles légères, en local.</p>
-    <section id="library">
+    <header>
+      <div class="brand"><span class="mark">M</span><span>MULTIVERSE</span></div>
+      <span class="local">● SERVEUR LOCAL</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Your games. Your universe.</div>
+      <h1>PLAY BEYOND<br>LIMITS.</h1>
+      <p>Une bibliothèque de jeux unifiée, propulsée par ton PC et accessible depuis ton navigateur. Lance ton univers de jeu en local.</p>
+      <div class="hero-foot"><span class="pill">LOCAL-FIRST</span><span class="pill">BROWSER GAMING</span><span class="pill">ONE LIBRARY</span></div>
+    </section>
+    <div class="section-head"><div><div class="eyebrow">PLATFORMS</div><h2>Un univers, plusieurs générations.</h2></div></div>
+    <section id="platforms" class="platforms" aria-label="Consoles prises en charge"><article class="platform"><strong>Chargement des consoles…</strong><small>Détection des moteurs</small></article></section><p id="console-status" class="muted" aria-live="polite">Lecture du registre des consoles.</p>
+    <section class="console-manager" aria-labelledby="ps3-heading">
+      <div class="eyebrow">CONSOLE MANAGER</div>
+      <h2 id="ps3-heading">PlayStation 3 · RPCS3</h2>
+      <p>Contrôle local de RPCS3. MULTIVERSE peut ouvrir un jeu PS3 sur le PC lorsque RPCS3 est installé et que le lancement local est activé. Le flux vidéo vers le navigateur n'est pas encore intégré.</p>
+      <div class="console-controls">
+        <input id="ps3-game-path" type="text" autocomplete="off" spellcheck="false" placeholder="Chemin local du dossier PS3_GAME ou EBOOT.BIN">
+      </div>
+      <div class="console-actions">
+        <button id="ps3-launch" type="button" disabled>Lancer dans RPCS3</button>
+        <button id="ps3-stop" class="quiet" type="button" disabled>Arrêter RPCS3</button>
+        <button id="ps3-refresh" class="quiet" type="button">Actualiser l'état</button>
+      </div>
+      <div id="ps3-status" role="status" aria-live="polite">Détection de RPCS3…</div>
+    </section>
+    <section class="xp-panel" aria-labelledby="xp-heading">
+      <div class="xp-top">
+        <div><div class="eyebrow">PLAYER PROGRESSION</div><h2 id="xp-heading">Ton Gaming XP</h2><div class="muted">Chaque session fait progresser ton profil.</div></div>
+        <div><div class="muted">NIVEAU <strong id="xp-level">1</strong></div><div class="xp-total"><span id="xp-total">0</span> XP</div></div>
+      </div>
+      <div class="xp-track" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" id="xp-progress"><div class="xp-fill" id="xp-fill"></div></div>
+      <div class="muted" id="xp-next">0 / 500 XP vers le niveau suivant</div>
+      <div class="xp-stats">
+        <div class="xp-stat"><strong id="xp-games">0</strong><span>Jeux joués</span></div>
+        <div class="xp-stat"><strong id="xp-sessions">0</strong><span>Sessions</span></div>
+        <div class="xp-stat"><strong id="xp-hours">0 h</strong><span>Temps de jeu</span></div>
+      </div>
+      <ul class="progress-list" id="xp-game-list"><li class="muted">Tes statistiques apparaîtront après tes premières parties.</li></ul>
+    </section>
+    <div class="section-head"><div><div class="eyebrow">DISCOVER</div><h2>Découvrir des jeux</h2></div><span class="muted">Catalogue de jeux réels</span></div>
+    <div class="catalog-tools"><input id="catalog-search" type="search" placeholder="Rechercher un jeu, un genre ou une plateforme…" aria-label="Rechercher dans le catalogue"></div>
+    <section id="catalog" class="catalog-grid" aria-label="Catalogue de jeux"></section>
+    <p id="catalog-status" class="muted" role="status"></p>
+    <div class="section-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>Ta bibliothèque</h2></div><span class="muted">Jeux détectés automatiquement</span></div>
+    <section class="library-panel" id="library">
+      <div id="empty">
+        <div class="empty-icon">📂</div>
+        <h3>Ton univers commence ici.</h3>
+        <p>Ajoute tes propres jeux dans le dossier <code>games/</code>. MULTIVERSE les détectera et les affichera ici automatiquement.</p>
+        <span class="pill">En attente de ta collection</span>
+      </div>
       <ul id="games"></ul>
     </section>
     <section id="player">
       <h2 id="title"></h2>
       <canvas id="screen" width="256" height="240"></canvas>
-      <div class="bar">
-        <button id="save" class="quiet">Sauvegarder</button>
-        <button id="load" class="quiet">Charger</button>
-        <button id="stop" class="quiet">Arrêter</button>
-      </div>
-      <p class="keys">Clavier : flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R. Manette : détectée automatiquement, appuie sur un bouton pour la réveiller.</p>
+      <div class="bar"><button id="save" class="quiet">Sauvegarder</button><button id="load" class="quiet">Charger</button><button id="stop" class="quiet">Arrêter</button></div>
+      <p class="keys">Clavier : flèches, X = A, Z = B, S = X, A = Y, Entrée = Start, Maj = Select, Q = L, W = R. Manette : détectée automatiquement.</p>
     </section>
-    <p id="status"></p>
-    <p id="audioinfo" class="quiet"></p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="audioinfo" class="muted"></p>
+    <footer>MULTIVERSE · LOCAL GAME PLATFORM · DEVELOPMENT BUILD</footer>
   </main>
   <script src="app.js"></script>
 </body>

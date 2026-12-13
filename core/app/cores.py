@@ -1,16 +1,13 @@
-"""Recherche du cœur libretro à utiliser pour chaque console. Sans dépendance : testable seule."""
+"""Recherche du cœur libretro associé à chaque console."""
 from pathlib import Path
 
-# Console -> noms de cœurs, du préféré au dernier recours. Liste de départ, à confirmer par les tests.
+from .consoles import CONSOLES
+
 CANDIDATES = {
-    "NES": ["fceumm_libretro.so", "nestopia_libretro.so", "mesen_libretro.so"],
-    "SNES": ["snes9x_libretro.so", "snes9x2010_libretro.so"],
-    "Game Boy": ["gambatte_libretro.so", "mgba_libretro.so"],
-    "Game Boy Color": ["gambatte_libretro.so", "mgba_libretro.so"],
-    "GBA": ["mgba_libretro.so", "vbam_libretro.so"],
+    console["short_name"]: console["cores"]
+    for console in CONSOLES
 }
 
-# Où cherche-t-on en plus du dossier cores/ du projet (emplacements courants sous Linux).
 SYSTEM_DIRS = [
     "/usr/lib/x86_64-linux-gnu/libretro",
     "/usr/lib/libretro",
@@ -19,7 +16,7 @@ SYSTEM_DIRS = [
 
 
 def find_core(console, cores_dirs):
-    """Retourne le chemin du premier cœur trouvé pour cette console, ou None."""
+    """Retourne le premier cœur installé parmi les candidats de cette console."""
     for name in CANDIDATES.get(console, []):
         for directory in cores_dirs:
             path = Path(directory) / name

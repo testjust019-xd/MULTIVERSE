@@ -4,7 +4,7 @@ Toute idée nouvelle, tout bug mineur et toute amélioration vont ici, avec une 
 
 ## Versions prévues (propositions, à rediscuter après la V1)
 
-- V2 : plus de consoles (PS1, PSP, N64), bibliothèque plus riche
+- V2 : bibliothèque plus riche, profils de consoles et configuration avancée des moteurs (PS1, PSP, N64, Sega, Atari, PC Engine, Dreamcast sont maintenant inscrits au registre ; validation réelle encore à faire)
 - V3 : comptes, sessions, quotas et déploiement sur RunPod
 - V4 : machines virtuelles Linux (QEMU)
 - V5 : Android et Windows (méthode à étudier)
