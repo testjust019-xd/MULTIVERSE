@@ -69,3 +69,7 @@ Guide Codespaces : docs/CODESPACES-TESTS.md.
 Une plateforme n'est annoncée comme prise en charge qu'après des essais adaptés. Pour chaque console : démarrage, image, audio, commandes, sauvegarde et stabilité. Pour la PS3, il faut en plus une machine compatible RPCS3 et des titres de test légitimement obtenus.
 
 La version finale ne sera taguée qu'après vérification des tests automatisés, des essais pratiques et des licences des dépendances.
+
+## Gaming XP
+
+MULTIVERSE conserve localement la progression du joueur dans `data/progress.sqlite3` (modifiable avec `MV_PROGRESS_DB`). Le profil affiche le niveau, les XP cumulés, les jeux joués, les sessions et le temps de jeu. Chaque session Libretro démarrée rapporte 5 XP, puis 1 XP par minute écoulée. Les routes `GET /api/profile` et `GET /api/progress` exposent ces statistiques à l'interface locale. Ce premier raccordement concerne les sessions Libretro dans le navigateur ; RPCS3 et les autres moteurs seront connectés au même système dans leurs intégrations respectives.
