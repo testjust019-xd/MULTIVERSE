@@ -116,7 +116,10 @@ def game_catalog():
 def games():
     items = list_games(GAMES_DIR)
     for game in items:
-        game["playable"] = find_core(game["console"], CORES_DIRS) is not None
+        core = find_core(game["console"], CORES_DIRS)
+        game["playable"] = core is not None  # cœur trouvé ; le format est contrôlé au chargement
+        game["core"] = core.name if core else None
+        game["launch_status"] = "core_detected" if core else "core_missing"
     return {"games": items}
 
 
