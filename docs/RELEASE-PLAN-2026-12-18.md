@@ -19,7 +19,7 @@ La cible produit reste ambitieuse : plateforme locale de jeu et de streaming, av
 - Le son avec un vrai cœur et un vrai jeu reste explicitement à valider dans la documentation de faisabilité.
 - La manette réelle reste à tester.
 - Un premier système Gaming XP local est ajouté : profil, niveau, XP global et statistiques par jeu. La V1 attribue 5 XP au lancement d'une session Libretro terminée et 1 XP par minute de session ; les intégrations RPCS3 et autres émulateurs devront être raccordées avant que le suivi couvre tous les moteurs.
-- Catalogue de découverte initial ajouté avec de vrais titres, plateformes et descriptions ; il reste distinct de la bibliothèque locale et ne prétend pas lancer les jeux. L'illustration SteamGridDB est facultative et nécessite une clé API configurée côté serveur.
+- Catalogue de découverte initial ajouté avec de vrais titres, plateformes et descriptions ; il reste distinct de la bibliothèque locale et ne prétend pas lancer les jeux. L'illustration SteamGridDB est facultative et nécessite une clé API configurée côté serveur.\n- Registre central élargi à 14 consoles Libretro (NES, SNES, Game Boy, Game Boy Color, GBA, PS1, PSP, N64, Mega Drive, Master System, Game Gear, Atari 2600, PC Engine, Dreamcast), avec extensions reconnues, cœurs candidats et détection via `GET /api/consoles`. La PS3 reste suivie séparément via RPCS3. Cette inscription n'est pas une validation de compatibilité.
 
 ## Ordre d'exécution
 
