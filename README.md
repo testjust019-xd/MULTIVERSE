@@ -19,7 +19,7 @@ L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de fa�
 ## Fonctions présentes
 
 - Serveur FastAPI et lecteur navigateur via WebSocket.
-- Bibliothèque locale détectant les fichiers .nes, .sfc, .smc, .gb, .gbc et .gba.
+- Registre central de 14 consoles, détection des cœurs Libretro installés et bibliothèque locale multi-extensions (NES, SNES, Game Boy, GBA, PS1, PSP, N64, Sega, Atari, PC Engine, Dreamcast).\n- Route `GET /api/consoles` et état des moteurs affiché sur la page d’accueil.
 - Catalogue de découverte de jeux réels, séparé de la bibliothèque installée ; les fiches catalogue ne promettent pas le lancement.
 - Moteur Libretro avec gestion de l'image, du clavier, de la manette et des états de sauvegarde.
 - Rapport matériel via GET /api/system.
@@ -39,7 +39,7 @@ L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de fa�
 
 Ouvre ensuite http://127.0.0.1:8000.
 
-Place tes propres fichiers de jeux dans games/ et tes cœurs Libretro *_libretro.so dans cores/. Les BIOS requis doivent être fournis séparément par l'utilisateur.
+Place tes propres fichiers de jeux dans games/ et les cœurs Libretro compatibles `*_libretro.so` dans cores/. Les extensions reconnues sont centralisées dans `core/app/consoles.py`. Les BIOS requis doivent être fournis séparément par l'utilisateur.
 
 ## Configuration PS3
 
