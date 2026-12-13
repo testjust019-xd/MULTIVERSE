@@ -19,7 +19,8 @@ La cible produit reste ambitieuse : plateforme locale de jeu et de streaming, av
 - Le son avec un vrai cœur et un vrai jeu reste explicitement à valider dans la documentation de faisabilité.
 - La manette réelle reste à tester.
 - Un premier système Gaming XP local est ajouté : profil, niveau, XP global et statistiques par jeu. La V1 attribue 5 XP au lancement d'une session Libretro terminée et 1 XP par minute de session ; les intégrations RPCS3 et autres émulateurs devront être raccordées avant que le suivi couvre tous les moteurs.
-- Catalogue de découverte initial ajouté avec de vrais titres, plateformes et descriptions ; il reste distinct de la bibliothèque locale et ne prétend pas lancer les jeux. L'illustration SteamGridDB est facultative et nécessite une clé API configurée côté serveur.\n- Registre central élargi à 14 consoles Libretro (NES, SNES, Game Boy, Game Boy Color, GBA, PS1, PSP, N64, Mega Drive, Master System, Game Gear, Atari 2600, PC Engine, Dreamcast), avec extensions reconnues, cœurs candidats et détection via `GET /api/consoles`. Le chargement Libretro compare désormais l'extension du fichier aux formats annoncés par le cœur. La PS3 reste suivie séparément via RPCS3. Cette inscription n'est pas une validation de compatibilité.
+- Catalogue de découverte initial ajouté avec de vrais titres, plateformes et descriptions ; il reste distinct de la bibliothèque locale et ne prétend pas lancer les jeux. L'illustration SteamGridDB est facultative et nécessite une clé API configurée côté serveur.
+- Registre central élargi à 14 consoles Libretro (NES, SNES, Game Boy, Game Boy Color, GBA, PS1, PSP, N64, Mega Drive, Master System, Game Gear, Atari 2600, PC Engine, Dreamcast), avec extensions reconnues, cœurs candidats et détection via `GET /api/consoles`. Le chargement Libretro compare désormais l'extension du fichier aux formats annoncés par le cœur. La PS3 reste suivie séparément via RPCS3. Cette inscription n'est pas une validation de compatibilité.
 
 ## Ordre d'exécution
 
@@ -59,3 +60,13 @@ Il reste cinq jours calendaires avant le 18 décembre. Une version complète ave
 ## Règles de sécurité et de distribution
 
 MULTIVERSE ne doit pas embarquer de ROMs, jeux commerciaux, BIOS, firmware ou clés propriétaires. L'utilisateur configure ses propres fichiers légalement obtenus. Les moteurs externes sont détectés et lancés avec consentement et paramètres visibles.
+
+
+## Avancées consoles — travail en cours
+
+- Registre central de 14 consoles Libretro : NES, SNES, Game Boy, Game Boy Color, GBA, PS1, PSP, Nintendo 64, Mega Drive, Master System, Game Gear, Atari 2600, PC Engine et Dreamcast.
+- Bibliothèque et détection des cœurs alignées sur ce registre ; l'API `GET /api/consoles` expose leur état de détection.
+- Au chargement, le moteur Libretro compare l'extension du jeu aux formats annoncés par le cœur lorsqu'ils sont disponibles. Cette vérification ne remplace pas un test réel du jeu.
+- Interface PS3/RPCS3 ajoutée : état de l'installation, commandes locales de lancement et d'arrêt. Le lancement est désactivé par défaut et doit être activé explicitement sur le serveur local avec `MV_ENABLE_PS3_LAUNCH=1`.
+- Le lancement PS3 ouvre le jeu dans RPCS3 sur le PC. Le streaming de l'image et du son RPCS3 vers le navigateur reste à développer.
+- Aucun nouveau parcours de jeu réel n'a été déclaré validé. Les tests restent reportés à la phase finale du projet.
