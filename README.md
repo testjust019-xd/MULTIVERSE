@@ -1,70 +1,71 @@
 # MULTIVERSE
 
-Plateforme open source qui lance des consoles et des systèmes depuis un navigateur : image, son, clavier et manette.
+**MULTIVERSE** est une plateforme locale de jeu accessible depuis un navigateur. Le serveur tourne sur ton PC et diffuse l'image et le son vers l'interface web.
 
-**Version actuelle : V1 en construction.** La V1 fait une seule chose : jouer à des consoles légères (NES, SNES, Game Boy, GBA) en local, via une page web, avec un seul utilisateur.
+> **État : développement actif — objectif de publication : 18 décembre 2026.** Les fonctions et consoles sont annoncées selon leur niveau réel de validation.
 
-## Règles du projet
+## Plateformes
 
-1. La V1 est verrouillée : son périmètre est dans `docs/V1.md` et ne change plus.
-2. Une idée nouvelle va dans `docs/V2-LIST.md`, pas dans le code de la V1.
-3. Terminé = le critère de fin de `docs/V1.md` testé à la main, puis un tag Git.
-4. Aucun BIOS, firmware ni jeu n'est embarqué : tu fournis les tiens, obtenus légalement.
+| Plateforme | Moteur | État |
+|---|---|---|
+| NES | Libretro | Moteur intégré ; parcours réel à revalider |
+| SNES | Libretro | Moteur intégré ; tests réels à compléter |
+| Game Boy / Game Boy Color | Libretro | Moteur intégré ; parcours réel à revalider |
+| Game Boy Advance | Libretro | Moteur intégré ; parcours réel à revalider |
+| PlayStation 3 | RPCS3 | Détection, validation de cible et lancement local opt-in ; aucun titre déclaré vérifié |
 
-## Structure
+L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de façon stable. La compatibilité sera publiée titre par titre et selon le matériel testé.
 
-```
-docs/       ARCHITECTURE, V1, V2-LIST, plan de sortie
-core/       serveur Python (FastAPI)
-  app/main.py                 API FastAPI et WebSocket de jeu
-  app/session.py              session de jeu : boucle du moteur, protocole, sauvegarde d'état
-  app/library.py              liste des jeux d'un dossier
-  app/cores.py                quel cœur libretro pour quelle console
-  app/engines/base.py         interface Moteur
-  app/engines/libretro.py     moteur de la V1 (validé avec un vrai cœur NES)
-web/        interface (liste, lecteur, clavier, manette, sauvegarde d'état)
-spike/      test de faisabilité
-games/      tes jeux (ignorés par Git)
-cores/      tes cœurs libretro, fichiers *_libretro.so (ignorés par Git)
-bios/       tes BIOS (ignorés par Git)
-saves/      tes sauvegardes d'état (ignorées par Git)
-```
+## Fonctions présentes
 
-## Lancer le serveur
+- Serveur FastAPI et lecteur navigateur via WebSocket.
+- Bibliothèque locale détectant les fichiers .nes, .sfc, .smc, .gb, .gbc et .gba.
+- Moteur Libretro avec gestion de l'image, du clavier, de la manette et des états de sauvegarde.
+- Rapport matériel via GET /api/system.
+- Détection RPCS3, validation des chemins de démarrage PS3 et gestion contrôlée de son processus.
+- API PS3 locale désactivée par défaut : GET /api/ps3/status, POST /api/ps3/launch, POST /api/ps3/stop.
+- Intégration continue GitHub Actions pour compilation Python et tests unitaires.
 
-```bash
-pip install -r requirements.txt
-cd core
-uvicorn app.main:app --reload
-```
+## Démarrage
 
-Puis ouvre `http://127.0.0.1:8000`.
+À la racine du dépôt :
 
-- **État système :** `GET /api/system` retourne les informations matérielles détectables et indique si RPCS3 est installé. Cette détection ne garantit pas la compatibilité PS3.
-- **Codespaces :** suis [`docs/CODESPACES-TESTS.md`](docs/CODESPACES-TESTS.md) pour exécuter les tests et vérifier l'API.
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    cd core
+    uvicorn app.main:app --reload
 
-- **Jeux :** mets-les dans `games/` (extensions `.nes`, `.sfc`, `.smc`, `.gb`, `.gbc`, `.gba`).
-- **Cœurs :** mets les fichiers `*_libretro.so` dans `cores/`. Le serveur cherche aussi dans `/usr/lib/x86_64-linux-gnu/libretro` et deux autres emplacements courants. Noms reconnus : `fceumm` ou `nestopia` (NES), `snes9x` (SNES), `gambatte` ou `mgba` (Game Boy), `mgba` (GBA).
-- **Autres dossiers :** variables `MV_GAMES`, `MV_CORES`, `MV_BIOS`, `MV_SAVES`. Qualité JPEG : `MV_JPEG_QUALITY` (80 par défaut ; plus bas = moins de débit).
-- Un jeu dont la console n'a pas de cœur apparaît avec le bouton Jouer grisé.
+Ouvre ensuite http://127.0.0.1:8000.
+
+Place tes propres fichiers de jeux dans games/ et tes cœurs Libretro *_libretro.so dans cores/. Les BIOS requis doivent être fournis séparément par l'utilisateur.
+
+## Configuration PS3
+
+RPCS3 doit être installé séparément. Le lancement depuis MULTIVERSE est désactivé par défaut et limité aux requêtes locales. Pour l'activer explicitement dans ton environnement :
+
+    export MV_ENABLE_PS3_LAUNCH=1
+
+Ne publie pas le serveur sur un réseau avec cette option activée. MULTIVERSE ne fournit ni jeux, ni BIOS, ni firmware, ni clés propriétaires.
 
 ## Tests
 
-```bash
-cd core
-python -m unittest discover -s tests   # le test libretro compile un faux cœur : il faut gcc, sinon il est ignoré
-```
+    cd core
+    python -m unittest discover -s tests -v
 
-## État
+Le workflow GitHub Actions exécute aussi la compilation Python et les tests sur les pushes et les pull requests. Un test automatisé simulant RPCS3 ne prouve pas qu'un jeu PS3 démarre réellement.
 
-Le suivi accéléré de la sortie du 18 décembre est dans [`docs/RELEASE-PLAN-2026-12-18.md`](docs/RELEASE-PLAN-2026-12-18.md). La PS3 n'est pas encore intégrée : aucun adaptateur RPCS3 ni test de compatibilité PS3 n'est présent dans cette version du dépôt. Ne pas annoncer la PS3 comme stable avant des essais réels sur du matériel compatible et une liste de jeux vérifiés.
+Guide Codespaces : docs/CODESPACES-TESTS.md.
 
+## Documents du projet
 
-- [~] Test de faisabilité : image et touches validées avec un vrai jeu NES, reste le son (voir `spike/README.md`)
-- [x] Moteur libretro : validé avec un vrai cœur NES (image et touches)
-- [x] Liste des jeux et bouton Jouer : serveur lancé et validé chez toi
-- [x] Clavier validé chez toi ; manette codée et testée avec une fausse manette, pas encore avec une vraie
-- [x] Sauvegarde et chargement d'état : validés chez toi avec un vrai cœur
-- [ ] Critère de fin testé, tag `v0.1.0`
+- Plan de sortie du 18 décembre : docs/RELEASE-PLAN-2026-12-18.md
+- Architecture : docs/ARCHITECTURE.md
+- Périmètre V1 : docs/V1.md
+- Fonctions envisagées pour V2 : docs/V2-LIST.md
 
-La licence reste à choisir, après vérification de celles des cœurs libretro retenus.
+## Critères de publication
+
+Une plateforme n'est annoncée comme prise en charge qu'après des essais adaptés. Pour chaque console : démarrage, image, audio, commandes, sauvegarde et stabilité. Pour la PS3, il faut en plus une machine compatible RPCS3 et des titres de test légitimement obtenus.
+
+La version finale ne sera taguée qu'après vérification des tests automatisés, des essais pratiques et des licences des dépendances.
