@@ -24,6 +24,7 @@ L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de fa�
 - Moteur Libretro avec gestion de l'image, du clavier, de la manette et des états de sauvegarde.
 - Rapport matériel via GET /api/system.
 - Détection RPCS3, validation des chemins de démarrage PS3 et gestion contrôlée de son processus.
+- Détection et lancement local opt-in de Dolphin (GameCube/Wii) et PCSX2 (PS2), avec validation des formats et arrêt contrôlé ; lancement réseau interdit et activation désactivée par défaut.
 - API PS3 locale désactivée par défaut : GET /api/ps3/status, POST /api/ps3/launch, POST /api/ps3/stop.
 - Intégration continue GitHub Actions pour compilation Python et tests unitaires.
 
