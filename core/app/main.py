@@ -17,6 +17,7 @@ from .rpcs3_manager import manager as rpcs3_manager
 from .session import GameSession
 from .progress import get_profile, get_game_progress, record_session
 from .catalog import list_catalog
+from .consoles import list_console_status
 
 ROOT = Path(__file__).resolve().parents[2]
 GAMES_DIR = Path(os.environ.get("MV_GAMES", ROOT / "games"))
@@ -97,6 +98,12 @@ def player_profile():
 def game_progress():
     """Progression XP détaillée par jeu."""
     return {"games": get_game_progress(PROGRESS_DB)}
+
+
+@app.get("/api/consoles")
+def console_status():
+    """Registre des consoles et détection des cœurs Libretro installés."""
+    return {"consoles": list_console_status(CORES_DIRS), "ps3": inspect_rpcs3()}
 
 
 @app.get("/api/catalog")
