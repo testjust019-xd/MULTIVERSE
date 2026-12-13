@@ -1,7 +1,4 @@
-
-Ce fichier ne fait que brancher le serveur web sur la logique de session.py.
-Il n'a pas encore été lancé : FastAPI n'était pas installable là où il a été écrit.
-"""
+"""API MULTIVERSE : sessions libretro, informations système et lancement PS3 local."""
 import ipaddress
 import json
 import os
