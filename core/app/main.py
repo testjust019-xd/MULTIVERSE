@@ -16,6 +16,7 @@ from .rpcs3 import inspect_rpcs3
 from .rpcs3_manager import manager as rpcs3_manager
 from .session import GameSession
 from .progress import get_profile, get_game_progress, record_session
+from .catalog import list_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
 GAMES_DIR = Path(os.environ.get("MV_GAMES", ROOT / "games"))
@@ -96,6 +97,12 @@ def player_profile():
 def game_progress():
     """Progression XP détaillée par jeu."""
     return {"games": get_game_progress(PROGRESS_DB)}
+
+
+@app.get("/api/catalog")
+def game_catalog():
+    """Catalogue de découverte, séparé de la bibliothèque installée."""
+    return {"games": list_catalog()}
 
 
 @app.get("/api/games")
