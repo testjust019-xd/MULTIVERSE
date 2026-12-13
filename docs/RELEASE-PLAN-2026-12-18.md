@@ -12,6 +12,8 @@ La cible produit reste ambitieuse : plateforme locale de jeu et de streaming, av
 - Moteur Libretro présent pour NES, SNES, Game Boy et GBA.
 - Bibliothèque locale et interface navigateur présentes.
 - Tests unitaires Python présents.
+- Workflow GitHub Actions ajouté pour compiler les sources Python et exécuter les tests unitaires sur push et pull request.
+- Page d'accueil enrichie avec une présentation des plateformes et un état vide guidant l'ajout de jeux ; README corrigé pour refléter les fonctions réellement présentes.
 - La V1 documentée ne couvre pas PS3.
 - Un adaptateur RPCS3 détecte l’exécutable et valide les chemins de jeux PS3 ; un gestionnaire de processus et des routes API locales opt-in permettent maintenant le démarrage, le suivi et l’arrêt. Les tests du gestionnaire utilisent un processus simulé : aucun jeu PS3 réel n’a encore été validé.
 - Le son avec un vrai cœur et un vrai jeu reste explicitement à valider dans la documentation de faisabilité.
