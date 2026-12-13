@@ -38,6 +38,47 @@ function setStatus(text) {
   statusEl.textContent = text;
 }
 
+// --- progression XP ---------------------------------------------------------------------------
+
+async function loadProfile() {
+  try {
+    const [profileResponse, progressResponse] = await Promise.all([
+      fetch("/api/profile"), fetch("/api/progress")
+    ]);
+    if (!profileResponse.ok || !progressResponse.ok) return;
+    const profile = await profileResponse.json();
+    const progress = await progressResponse.json();
+    $("xp-level").textContent = profile.level;
+    $("xp-total").textContent = profile.xp.toLocaleString("fr-FR");
+    $("xp-games").textContent = profile.games_played;
+    $("xp-sessions").textContent = profile.sessions;
+    $("xp-hours").textContent = (profile.total_seconds / 3600).toFixed(1).replace(".", ",") + " h";
+    $("xp-next").textContent = profile.level_xp + " / " + profile.next_level_xp + " XP vers le niveau suivant";
+    $("xp-fill").style.width = (profile.level_xp / profile.next_level_xp * 100) + "%";
+    $("xp-progress").setAttribute("aria-valuenow", profile.level_xp);
+    const items = $("xp-game-list");
+    items.textContent = "";
+    if (!progress.games.length) {
+      const empty = document.createElement("li");
+      empty.className = "muted";
+      empty.textContent = "Tes statistiques apparaîtront après tes premières parties.";
+      items.append(empty);
+    } else {
+      for (const game of progress.games.slice(0, 5)) {
+        const item = document.createElement("li");
+        const label = document.createElement("strong");
+        label.textContent = game.game_name + " · " + game.console;
+        const value = document.createElement("span");
+        value.textContent = game.xp + " XP";
+        item.append(label, value);
+        items.append(item);
+      }
+    }
+  } catch (err) {
+    console.warn("Progression XP indisponible", err);
+  }
+}
+
 // --- liste des jeux ---------------------------------------------------------------------------
 
 async function loadGames() {
@@ -121,6 +162,8 @@ function endGame() {
   $("library").style.display = "block";
   if (wasPlaying && !statusEl.textContent.startsWith("Erreur")) setStatus("Partie terminée.");
   loadGames();
+loadProfile();
+  loadProfile();
 }
 
 function onMessage(ev) {
