@@ -5,6 +5,17 @@ qu'un émulateur est intégré ou qu'un jeu est lançable.
 """
 
 EXTERNAL_CONSOLES = [
+    {"id": "segacd", "name": "Sega CD / Mega-CD", "short_name": "Sega CD", "manufacturer": "Sega", "engine": "external", "engine_candidates": ["PicoDrive / Genesis Plus GX"], "status": "integration_required"},
+    {"id": "sega32x", "name": "Sega 32X", "short_name": "32X", "manufacturer": "Sega", "engine": "external", "engine_candidates": ["PicoDrive"], "status": "integration_required"},
+    {"id": "gamewatch", "name": "Nintendo Game & Watch", "short_name": "Game & Watch", "manufacturer": "Nintendo", "engine": "external", "engine_candidates": ["MAME"], "status": "research_required"},
+    {"id": "psvita", "name": "PlayStation Vita", "short_name": "PS Vita", "manufacturer": "Sony", "engine": "external", "engine_candidates": ["Vita3K"], "status": "integration_required"},
+    {"id": "playstationtv", "name": "PlayStation TV / Vita TV", "short_name": "PlayStation TV", "manufacturer": "Sony", "engine": "external", "engine_candidates": ["Vita3K ecosystem"], "status": "integration_required"},
+    {"id": "neoage", "name": "Neo Geo AES / MVS", "short_name": "Neo Geo AES / MVS", "manufacturer": "SNK", "engine": "external", "engine_candidates": ["FinalBurn Neo / Geolith"], "status": "integration_required"},
+    {"id": "neogeocd", "name": "Neo Geo CD", "short_name": "Neo Geo CD", "manufacturer": "SNK", "engine": "external", "engine_candidates": ["NeoCD / compatible emulator"], "status": "integration_required"},
+    {"id": "naomi", "name": "Sega NAOMI", "short_name": "NAOMI", "manufacturer": "Sega", "engine": "external", "engine_candidates": ["Flycast"], "status": "integration_required"},
+    {"id": "atomiswave", "name": "Sammy Atomiswave", "short_name": "Atomiswave", "manufacturer": "Sammy", "engine": "external", "engine_candidates": ["Flycast"], "status": "integration_required"},
+    {"id": "gx4000", "name": "Amstrad GX4000", "short_name": "GX4000", "manufacturer": "Amstrad", "engine": "external", "engine_candidates": ["Caprice32 / MAME"], "status": "research_required"},
+    {"id": "cdi", "name": "Philips CD-i", "short_name": "CD-i", "manufacturer": "Philips", "engine": "external", "engine_candidates": ["MAME"], "status": "research_required"},
     {"id": "saturn", "name": "Sega Saturn", "short_name": "Saturn", "manufacturer": "Sega", "engine": "external", "engine_candidates": ["Mednafen / Beetle Saturn"], "status": "integration_required"},
     {"id": "ps2", "name": "Sony PlayStation 2", "short_name": "PS2", "manufacturer": "Sony", "engine": "external", "engine_candidates": ["PCSX2"], "status": "integration_required"},
     {"id": "gamecube", "name": "Nintendo GameCube", "short_name": "GameCube", "manufacturer": "Nintendo", "engine": "external", "engine_candidates": ["Dolphin"], "status": "integration_required"},
