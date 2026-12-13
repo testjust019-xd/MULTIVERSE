@@ -107,9 +107,11 @@ def convert_to_rgb(raw, width, height, pitch, fmt):
 class LibretroEngine(Engine):
     name = "libretro"
     consoles = frozenset({
-        "NES", "SNES", "Game Boy", "Game Boy Color", "GBA",
-        "PlayStation", "PSP", "Nintendo 64", "Mega Drive",
-        "Master System", "Game Gear", "Atari 2600", "PC Engine", "Dreamcast",
+        "NES", "FDS", "SNES", "Game Boy", "Game Boy Color", "GBA",
+        "Nintendo DS", "Virtual Boy", "PlayStation", "PSP", "Nintendo 64",
+        "Mega Drive", "Master System", "Game Gear", "Atari 2600", "Atari 7800",
+        "Atari Lynx", "Atari Jaguar", "PC Engine", "WonderSwan",
+        "WonderSwan Color", "Neo Geo Pocket", "Neo Geo Pocket Color", "Dreamcast",
     })
 
     def __init__(self, core_path, system_dir=None, save_dir=None):
