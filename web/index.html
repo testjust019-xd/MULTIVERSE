@@ -29,6 +29,26 @@
     .platform .symbol { font-size:24px; margin-bottom:9px; }
     .platform strong { display:block; font-size:14px; }
     .platform small { color:var(--muted); }
+    .covers { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:15px; }
+    .cover-card { min-width:0; }
+    .cover-art { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:3/4; display:flex; flex-direction:column; justify-content:space-between; padding:15px; border:1px solid #ffffff24; border-radius:15px; box-shadow:0 14px 28px #0005; }
+    .cover-art:before,.cover-art:after { content:""; position:absolute; z-index:-1; pointer-events:none; }
+    .cover-art:before { width:150%; height:58%; left:-22%; top:22%; border:2px solid #ffffff55; border-radius:50%; transform:rotate(-28deg); box-shadow:0 0 0 13px #ffffff10,0 0 0 27px #ffffff0a; }
+    .cover-art:after { width:150px; height:150px; right:-40px; bottom:-38px; border-radius:50%; background:#ffffff20; filter:blur(2px); }
+    .cover-art .studio { font-size:9px; letter-spacing:.2em; font-weight:900; }
+    .cover-art strong { display:block; font-size:clamp(19px,2.4vw,28px); line-height:.95; letter-spacing:-.06em; text-transform:uppercase; text-shadow:0 3px 14px #0008; }
+    .cover-art small { font-size:9px; letter-spacing:.18em; font-weight:800; }
+    .cover-neon { background:radial-gradient(circle at 65% 42%,#ffbd5b 0 5%,transparent 6%),linear-gradient(145deg,#27164f,#e34e72 54%,#ffb35d); }
+    .cover-neon:before { border-color:#ffe3b0aa; transform:rotate(38deg); }
+    .cover-abyss { background:radial-gradient(ellipse at 50% 48%,#38d7db 0 4%,transparent 5%),linear-gradient(155deg,#061c38,#075b76 55%,#0b122c); }
+    .cover-abyss:before { width:100%; height:100%; top:8%; left:8%; border-radius:45%; transform:rotate(18deg); }
+    .cover-pixel { background:linear-gradient(135deg,#253c2c,#6c9b48 48%,#d4b85d); }
+    .cover-pixel:before { width:90px; height:90px; top:30%; left:28%; border:0; border-radius:12px; background:repeating-linear-gradient(0deg,#f6e9a8 0 12px,#d78d48 12px 24px); box-shadow:0 0 0 12px #253c2c88; transform:rotate(45deg); }
+    .cover-orbit { background:radial-gradient(circle at 52% 47%,#ffe18b 0 7%,#ee8b55 8% 11%,transparent 12%),linear-gradient(145deg,#151b50,#4d3d92 55%,#e06b8c); }
+    .cover-orbit:before { width:140%; height:38%; top:38%; left:-20%; border-color:#fff0b5; transform:rotate(-35deg); }
+    .cover-caption { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-top:9px; }
+    .cover-caption strong { font-size:13px; }
+    .cover-caption span { color:var(--muted); font-size:11px; }
     .library-panel { margin-top:14px; padding:22px; border:1px solid var(--line); border-radius:20px; background:#101722d9; }
     #games { list-style:none; padding:0; margin:0; }
     #games li { display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); }
@@ -72,6 +92,13 @@
       <article class="platform"><div class="symbol">🎮</div><strong>Game Boy</strong><small>GB / GBC · Libretro</small></article>
       <article class="platform"><div class="symbol">✨</div><strong>Game Boy Advance</strong><small>GBA · Libretro</small></article>
       <article class="platform"><div class="symbol">⚡</div><strong>PlayStation 3</strong><small>RPCS3 · intégration en cours</small></article>
+    </section>
+    <div class="section-head"><div><div class="eyebrow">DISCOVER</div><h2>À découvrir dans MULTIVERSE</h2></div><span class="muted">Sélection visuelle · démo</span></div>
+    <section class="covers" aria-label="Pochettes de démonstration">
+      <article class="cover-card"><div class="cover-art cover-neon"><span class="studio">MULTIVERSE ORIGINAL</span><strong>NEON<br>DRIFT</strong><small>ARCADE RACING · CONCEPT</small></div><div class="cover-caption"><strong>Neon Drift</strong><span>Concept</span></div></article>
+      <article class="cover-card"><div class="cover-art cover-abyss"><span class="studio">MULTIVERSE ORIGINAL</span><strong>ABYSS<br>RUNNER</strong><small>SCI-FI ADVENTURE · CONCEPT</small></div><div class="cover-caption"><strong>Abyss Runner</strong><span>Concept</span></div></article>
+      <article class="cover-card"><div class="cover-art cover-pixel"><span class="studio">MULTIVERSE ORIGINAL</span><strong>PIXEL<br>LEGENDS</strong><small>RETRO QUEST · CONCEPT</small></div><div class="cover-caption"><strong>Pixel Legends</strong><span>Concept</span></div></article>
+      <article class="cover-card"><div class="cover-art cover-orbit"><span class="studio">MULTIVERSE ORIGINAL</span><strong>ORBITAL<br>ZERO</strong><small>SPACE EXPLORATION · CONCEPT</small></div><div class="cover-caption"><strong>Orbital Zero</strong><span>Concept</span></div></article>
     </section>
     <div class="section-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>Ta bibliothèque</h2></div><span class="muted">Jeux détectés automatiquement</span></div>
     <section class="library-panel" id="library">
