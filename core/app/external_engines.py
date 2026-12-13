@@ -1,6 +1,6 @@
 """Détection et lancement local opt-in des moteurs externes.
 
-La passerelle couvre Dolphin, PCSX2, xemu et Xenia.
+La passerelle couvre Dolphin, PCSX2, xemu, Xenia et Vita3K.
 Elle ne télécharge ni jeux, ni BIOS, ni firmware.
 """
 import os
@@ -40,6 +40,14 @@ ENGINES = {
         "commands": ("xenia", "xenia-canary"),
         "platforms": ("xbox360",),
         "extensions": {".iso", ".xex"},
+        "arguments": lambda path: [str(path)],
+    },
+    "vita3k": {
+        "name": "Vita3K",
+        "env": "MV_VITA3K",
+        "commands": ("vita3k", "Vita3K"),
+        "platforms": ("psvita", "playstationtv"),
+        "extensions": {".vpk", ".zip"},
         "arguments": lambda path: [str(path)],
     },
 }
