@@ -20,6 +20,7 @@ L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de fa�
 
 - Serveur FastAPI et lecteur navigateur via WebSocket.
 - Bibliothèque locale détectant les fichiers .nes, .sfc, .smc, .gb, .gbc et .gba.
+- Catalogue de découverte de jeux réels, séparé de la bibliothèque installée ; les fiches catalogue ne promettent pas le lancement.
 - Moteur Libretro avec gestion de l'image, du clavier, de la manette et des états de sauvegarde.
 - Rapport matériel via GET /api/system.
 - Détection RPCS3, validation des chemins de démarrage PS3 et gestion contrôlée de son processus.
@@ -69,6 +70,10 @@ Guide Codespaces : docs/CODESPACES-TESTS.md.
 Une plateforme n'est annoncée comme prise en charge qu'après des essais adaptés. Pour chaque console : démarrage, image, audio, commandes, sauvegarde et stabilité. Pour la PS3, il faut en plus une machine compatible RPCS3 et des titres de test légitimement obtenus.
 
 La version finale ne sera taguée qu'après vérification des tests automatisés, des essais pratiques et des licences des dépendances.
+
+## Catalogue et pochettes
+
+Le catalogue éditorial est servi par `GET /api/catalog` et reste distinct des jeux réellement présents dans `games/`. Les fiches catalogue indiquent les plateformes annoncées et ne sont jamais marquées comme installées ou jouables automatiquement. Pour récupérer des illustrations communautaires depuis SteamGridDB, configure une clé API côté serveur dans `MV_STEAMGRIDDB_API_KEY`. La clé ne doit jamais être publiée dans le dépôt. Sans clé ou si le service est indisponible, MULTIVERSE affiche le titre du jeu dans un visuel de remplacement. Les illustrations communautaires ne sont pas garanties officielles.
 
 ## Gaming XP
 
