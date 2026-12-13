@@ -228,9 +228,14 @@ async function loadGames() {
       const button = document.createElement("button");
       button.textContent = "Jouer";
       button.disabled = !game.playable;
-      button.title = game.playable ? "" : "Aucun cœur libretro pour cette console";
+      button.title = game.playable
+        ? "Cœur détecté : " + game.core + ". Le format sera vérifié au chargement."
+        : "Aucun cœur libretro détecté pour cette console";
       button.onclick = () => play(game);
-      li.append(name, consoleName, button);
+      const engine = document.createElement("span");
+      engine.className = "console";
+      engine.textContent = game.core ? "Moteur : " + game.core : "Moteur manquant";
+      li.append(name, consoleName, engine, button);
       list.append(li);
     }
   } catch (err) {
