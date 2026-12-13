@@ -19,7 +19,7 @@ L'intégration RPCS3 ne signifie pas que les jeux PS3 fonctionnent déjà de fa�
 ## Fonctions présentes
 
 - Serveur FastAPI et lecteur navigateur via WebSocket.
-- Registre central de 14 consoles, détection des cœurs Libretro installés et bibliothèque locale multi-extensions (NES, SNES, Game Boy, GBA, PS1, PSP, N64, Sega, Atari, PC Engine, Dreamcast).\n- Route `GET /api/consoles` et état des moteurs affiché sur la page d’accueil.
+- Registre central de 14 consoles, détection des cœurs Libretro installés, contrôle des extensions annoncées par chaque cœur au chargement et bibliothèque locale multi-extensions (NES, SNES, Game Boy, GBA, PS1, PSP, N64, Sega, Atari, PC Engine, Dreamcast).\n- Route `GET /api/consoles` et état des moteurs affiché sur la page d’accueil.
 - Catalogue de découverte de jeux réels, séparé de la bibliothèque installée ; les fiches catalogue ne promettent pas le lancement.
 - Moteur Libretro avec gestion de l'image, du clavier, de la manette et des états de sauvegarde.
 - Rapport matériel via GET /api/system.
