@@ -18,6 +18,7 @@ from .session import GameSession
 from .progress import get_profile, get_game_progress, record_session
 from .catalog import list_catalog
 from .consoles import list_console_status
+from .external_consoles import list_external_console_status
 
 ROOT = Path(__file__).resolve().parents[2]
 GAMES_DIR = Path(os.environ.get("MV_GAMES", ROOT / "games"))
@@ -107,7 +108,7 @@ def game_progress():
 @app.get("/api/consoles")
 def console_status():
     """Registre des consoles et détection des cœurs Libretro installés."""
-    return {"consoles": list_console_status(CORES_DIRS), "ps3": inspect_rpcs3()}
+    return {"consoles": list_console_status(CORES_DIRS), "external_consoles": list_external_console_status(), "ps3": inspect_rpcs3()}
 
 
 @app.get("/api/catalog")
