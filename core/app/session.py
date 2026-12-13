@@ -38,6 +38,8 @@ class GameSession:
         self.engine_factory = engine_factory
         self.state_path = Path(state_path)
         self.jpeg_quality = jpeg_quality
+        self.started_at = None
+        self.elapsed_seconds = 0
 
     async def run(self, send_bytes, send_text, receive):
         """Joue jusqu'à ce que le navigateur se déconnecte (receive() retourne None) ou qu'une erreur survienne."""
@@ -58,6 +60,7 @@ class GameSession:
             except Exception as err:  # noqa: BLE001 : cœur absent, jeu refusé, etc. : on le dit au navigateur
                 await event("error", message=f"Impossible de lancer le jeu : {err}")
                 return
+            self.started_at = time.monotonic()
             await event("started", fps=engine.fps)
 
             buttons = {}
@@ -112,6 +115,8 @@ class GameSession:
                     task.cancel()
                 await asyncio.gather(*tasks, return_exceptions=True)
         finally:
+            if self.started_at is not None:
+                self.elapsed_seconds = max(0, int(time.monotonic() - self.started_at))
             if engine is not None:
                 try:
                     await in_pool(engine.close)
