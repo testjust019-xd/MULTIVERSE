@@ -2,6 +2,15 @@
 
 CONSOLES = [
     {"id": "nes", "name": "Nintendo Entertainment System", "short_name": "NES", "generation": "8-bit", "engine": "libretro", "extensions": [".nes"], "cores": ["fceumm_libretro.so", "nestopia_libretro.so", "mesen_libretro.so"]},
+    {"id": "sg1000", "name": "Sega SG-1000", "short_name": "SG-1000", "generation": "8-bit", "engine": "libretro", "extensions": [".sg"], "cores": ["genesis_plus_gx_libretro.so"]},
+    {"id": "pokemonmini", "name": "Pokémon Mini", "short_name": "Pokémon Mini", "generation": "portable", "engine": "libretro", "extensions": [".min"], "cores": ["pokemini_libretro.so"]},
+    {"id": "atari5200", "name": "Atari 5200", "short_name": "Atari 5200", "generation": "8-bit", "engine": "libretro", "extensions": [".a52"], "cores": ["atari800_libretro.so"]},
+    {"id": "vectrex", "name": "Vectrex", "short_name": "Vectrex", "generation": "8-bit", "engine": "libretro", "extensions": [".vec"], "cores": ["vecx_libretro.so"]},
+    {"id": "colecovision", "name": "ColecoVision", "short_name": "ColecoVision", "generation": "8-bit", "engine": "libretro", "extensions": [".col"], "cores": ["gearcoleco_libretro.so", "bluemsx_libretro.so"]},
+    {"id": "intellivision", "name": "Intellivision", "short_name": "Intellivision", "generation": "16-bit", "engine": "libretro", "extensions": [".int"], "cores": ["freeintv_libretro.so"]},
+    {"id": "msx", "name": "MSX", "short_name": "MSX", "generation": "8-bit computer", "engine": "libretro", "extensions": [".mx1", ".mx2"], "cores": ["bluemsx_libretro.so", "fmsx_libretro.so"]},
+    {"id": "zxspectrum", "name": "ZX Spectrum", "short_name": "ZX Spectrum", "generation": "8-bit computer", "engine": "libretro", "extensions": [".z80", ".tap", ".tzx"], "cores": ["fuse_libretro.so"]},
+    {"id": "c64", "name": "Commodore 64", "short_name": "Commodore 64", "generation": "8-bit computer", "engine": "libretro", "extensions": [".d64", ".t64", ".prg"], "cores": ["vice_x64sc_libretro.so", "vice_x64_libretro.so"]},
     {"id": "fds", "name": "Famicom Disk System", "short_name": "FDS", "generation": "8-bit", "engine": "libretro", "extensions": [".fds"], "cores": ["nestopia_libretro.so", "fceumm_libretro.so"]},
     {"id": "snes", "name": "Super Nintendo Entertainment System", "short_name": "SNES", "generation": "16-bit", "engine": "libretro", "extensions": [".sfc", ".smc"], "cores": ["snes9x_libretro.so", "snes9x2010_libretro.so"]},
     {"id": "gb", "name": "Nintendo Game Boy", "short_name": "Game Boy", "generation": "8-bit", "engine": "libretro", "extensions": [".gb"], "cores": ["gambatte_libretro.so", "mgba_libretro.so"]},
