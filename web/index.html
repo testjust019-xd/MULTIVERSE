@@ -29,6 +29,12 @@
     .platform .symbol { font-size:24px; margin-bottom:9px; }
     .platform strong { display:block; font-size:14px; }
     .platform small { color:var(--muted); }
+    .console-manager { margin-top:18px; padding:20px; border:1px solid var(--line); border-radius:18px; background:#101722d9; }
+    .console-manager p { color:var(--muted); font-size:13px; margin:8px 0 14px; }
+    .console-controls { display:flex; flex-wrap:wrap; gap:9px; }
+    .console-controls input { flex:1 1 280px; min-width:0; padding:11px 13px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--fg); font:inherit; }
+    .console-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    #ps3-status { margin-top:12px; min-height:1.5em; color:var(--muted); font-size:13px; }
     .xp-panel { margin-top:24px; padding:20px; border:1px solid #3a4162; border-radius:20px; background:linear-gradient(120deg,#171d35,#111c29); }
     .xp-top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
     .xp-total { font-size:clamp(28px,5vw,42px); font-weight:850; letter-spacing:-.05em; }
@@ -111,6 +117,20 @@
     </section>
     <div class="section-head"><div><div class="eyebrow">PLATFORMS</div><h2>Un univers, plusieurs générations.</h2></div></div>
     <section id="platforms" class="platforms" aria-label="Consoles prises en charge"><article class="platform"><strong>Chargement des consoles…</strong><small>Détection des moteurs</small></article></section><p id="console-status" class="muted" aria-live="polite">Lecture du registre des consoles.</p>
+    <section class="console-manager" aria-labelledby="ps3-heading">
+      <div class="eyebrow">CONSOLE MANAGER</div>
+      <h2 id="ps3-heading">PlayStation 3 · RPCS3</h2>
+      <p>Contrôle local de RPCS3. MULTIVERSE peut ouvrir un jeu PS3 sur le PC lorsque RPCS3 est installé et que le lancement local est activé. Le flux vidéo vers le navigateur n'est pas encore intégré.</p>
+      <div class="console-controls">
+        <input id="ps3-game-path" type="text" autocomplete="off" spellcheck="false" placeholder="Chemin local du dossier PS3_GAME ou EBOOT.BIN">
+      </div>
+      <div class="console-actions">
+        <button id="ps3-launch" type="button" disabled>Lancer dans RPCS3</button>
+        <button id="ps3-stop" class="quiet" type="button" disabled>Arrêter RPCS3</button>
+        <button id="ps3-refresh" class="quiet" type="button">Actualiser l'état</button>
+      </div>
+      <div id="ps3-status" role="status" aria-live="polite">Détection de RPCS3…</div>
+    </section>
     <section class="xp-panel" aria-labelledby="xp-heading">
       <div class="xp-top">
         <div><div class="eyebrow">PLAYER PROGRESSION</div><h2 id="xp-heading">Ton Gaming XP</h2><div class="muted">Chaque session fait progresser ton profil.</div></div>
