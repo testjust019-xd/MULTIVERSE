@@ -35,6 +35,8 @@ La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration s�
 
 L'API `GET /api/consoles` retourne les 14 entrées Libretro et l'état de détection RPCS3. La page d'accueil affiche cet état au chargement.
 
+Au lancement d'un jeu Libretro, MULTIVERSE compare aussi l'extension du fichier à la liste `valid_extensions` annoncée par le cœur. Si le format n'est pas annoncé, le chargement est refusé avec un message indiquant les formats déclarés. Certains cœurs ne publient pas cette métadonnée ; dans ce cas, le moteur tente le chargement et reste seul juge de l'acceptation du jeu.
+
 ## Emplacements des cœurs
 
 MULTIVERSE cherche d'abord dans le dossier `cores/` du projet, puis dans quelques emplacements Linux courants :
@@ -47,7 +49,7 @@ Le projet ne télécharge pas automatiquement les cœurs. L'utilisateur doit obt
 
 ## Limites connues
 
-- La détection d'un fichier de cœur ne garantit pas que le cœur se charge ni qu'il accepte chaque jeu.
+- La détection d'un fichier de cœur ne garantit pas que le cœur se charge ni qu'il accepte chaque jeu. La vérification d'extension améliore le diagnostic, mais ne valide pas le contenu du jeu.
 - Certains formats nécessitent des fichiers associés dans le même dossier (par exemple une image disque et sa piste de données).
 - Le support des BIOS et données système dépend de chaque moteur ; MULTIVERSE ne les distribue pas.
 - PSP, PS1, N64 et Dreamcast peuvent demander davantage de ressources que les consoles 8/16-bit.
