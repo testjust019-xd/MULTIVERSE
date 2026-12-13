@@ -65,7 +65,11 @@ def _require_local_ps3_launch(request: Request):
 
 @app.get("/api/ps3/status")
 def ps3_status():
-    return {"enabled": os.environ.get("MV_ENABLE_PS3_LAUNCH") == "1", **rpcs3_manager.status()}
+    return {
+        "enabled": os.environ.get("MV_ENABLE_PS3_LAUNCH") == "1",
+        "installation": inspect_rpcs3(),
+        **rpcs3_manager.status(),
+    }
 
 
 @app.post("/api/ps3/launch")
