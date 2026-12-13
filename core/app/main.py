@@ -13,6 +13,8 @@ from fastapi.staticfiles import StaticFiles
 from .cores import SYSTEM_DIRS, find_core
 from .engines.libretro import LibretroEngine
 from .library import console_of, list_games, resolve_game, state_filename
+from .hardware import get_hardware_info
+from .rpcs3 import inspect_rpcs3
 from .session import GameSession
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +34,12 @@ busy = False
 @app.get("/api/health")
 def health():
     return {"status": "ok", "version": app.version}
+
+
+@app.get("/api/system")
+def system_info():
+    """Informations matérielles et état de détection RPCS3."""
+    return {"hardware": get_hardware_info(), "ps3": inspect_rpcs3()}
 
 
 @app.get("/api/games")
