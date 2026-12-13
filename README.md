@@ -14,9 +14,9 @@ Plateforme open source qui lance des consoles et des systèmes depuis un navigat
 ## Structure
 
 ```
-docs/       ARCHITECTURE, V1, V2-LIST
+docs/       ARCHITECTURE, V1, V2-LIST, plan de sortie
 core/       serveur Python (FastAPI)
-  app/main.py                 API et WebSocket de jeu (pas encore lancé, voir État)
+  app/main.py                 API FastAPI et WebSocket de jeu
   app/session.py              session de jeu : boucle du moteur, protocole, sauvegarde d'état
   app/library.py              liste des jeux d'un dossier
   app/cores.py                quel cœur libretro pour quelle console
@@ -53,6 +53,9 @@ python -m unittest discover -s tests   # le test libretro compile un faux cœur 
 ```
 
 ## État
+
+Le suivi accéléré de la sortie du 18 décembre est dans [`docs/RELEASE-PLAN-2026-12-18.md`](docs/RELEASE-PLAN-2026-12-18.md). La PS3 n'est pas encore intégrée : aucun adaptateur RPCS3 ni test de compatibilité PS3 n'est présent dans cette version du dépôt. Ne pas annoncer la PS3 comme stable avant des essais réels sur du matériel compatible et une liste de jeux vérifiés.
+
 
 - [~] Test de faisabilité : image et touches validées avec un vrai jeu NES, reste le son (voir `spike/README.md`)
 - [x] Moteur libretro : validé avec un vrai cœur NES (image et touches)
