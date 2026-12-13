@@ -45,6 +45,7 @@ async function loadGames() {
     const res = await fetch("/api/games");
     const data = await res.json();
     list.textContent = "";
+    $("empty").style.display = data.games.length === 0 ? "block" : "none";
     if (data.games.length === 0) {
       setStatus("Aucun jeu trouvé. Mets tes fichiers dans le dossier games/.");
       return;
