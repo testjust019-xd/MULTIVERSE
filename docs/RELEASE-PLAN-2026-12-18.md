@@ -13,7 +13,7 @@ La cible produit reste ambitieuse : plateforme locale de jeu et de streaming, av
 - Bibliothèque locale et interface navigateur présentes.
 - Tests unitaires Python présents.
 - La V1 documentée ne couvre pas PS3.
-- Aucun adaptateur RPCS3, gestionnaire de processus PS3 ou test PS3 n'est présent dans l'arborescence actuelle.
+- Un adaptateur RPCS3 détecte l’exécutable et valide les chemins de jeux PS3 ; un gestionnaire de processus et des routes API locales opt-in permettent maintenant le démarrage, le suivi et l’arrêt. Les tests du gestionnaire utilisent un processus simulé : aucun jeu PS3 réel n’a encore été validé.
 - Le son avec un vrai cœur et un vrai jeu reste explicitement à valider dans la documentation de faisabilité.
 - La manette réelle reste à tester.
 
@@ -28,7 +28,7 @@ La cible produit reste ambitieuse : plateforme locale de jeu et de streaming, av
 
 ### P1 — Préparer le moteur PS3
 - Détecter RPCS3 et sa version sans le télécharger ni l'exécuter silencieusement.
-- Ajouter un adaptateur de lancement isolé avec arguments explicites, arrêt propre et journalisation.
+- Valider le gestionnaire de processus avec les tests automatisés, puis sur une machine réelle équipée de RPCS3 ; compléter ensuite la journalisation et l’intégration vidéo/audio.
 - Détecter les prérequis matériels et afficher clairement les limitations.
 - Gérer séparément les fichiers de jeu et les données système fournis par l'utilisateur.
 - Ne jamais distribuer de jeux, clés, firmware ou BIOS propriétaires.
