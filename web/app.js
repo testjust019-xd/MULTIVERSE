@@ -73,16 +73,23 @@ async function loadConsoles() {
       );
     }
 
+    const externalEngines = data.external_engines || [];
     for (const consoleInfo of data.external_consoles || []) {
       const engineList = (consoleInfo.engine_candidates || []).join(" / ");
-      const state = consoleInfo.status === "research_required"
-        ? "Recherche nécessaire · non jouable dans MULTIVERSE"
-        : "Intégration moteur à réaliser · non jouable pour le moment";
+      const engine = externalEngines.find((item) => item.platforms.includes(consoleInfo.id));
+      let state;
+      if (engine && engine.installed) {
+        state = engine.name + " détecté · lancement local disponible après activation";
+      } else if (consoleInfo.status === "research_required") {
+        state = "Recherche nécessaire · non jouable dans MULTIVERSE";
+      } else {
+        state = "Intégration moteur à réaliser · moteur non détecté";
+      }
       addCard(
         consoleInfo.name,
         consoleInfo.short_name + " · " + (engineList || "Moteur à étudier"),
         state,
-        false
+        Boolean(engine && engine.installed)
       );
     }
 
