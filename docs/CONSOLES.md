@@ -1,16 +1,19 @@
 # Registre des consoles MULTIVERSE
 
-Ce document décrit les consoles inscrites dans le registre technique. **Inscrite** signifie que MULTIVERSE sait associer une console à des extensions et à des cœurs candidats ; cela ne signifie pas que le parcours de jeu a été validé.
+Ce document décrit les systèmes inscrits dans le registre technique. **Inscrit** signifie que MULTIVERSE sait associer un système à des extensions et à des cœurs candidats ; cela ne signifie pas que le parcours de jeu a été validé.
 
-## Consoles Libretro
+## Consoles et systèmes Libretro
 
-| Console | Extensions reconnues | Cœurs candidats |
+| Console / système | Extensions reconnues | Cœurs candidats |
 |---|---|---|
 | NES | `.nes` | FCEUmm, Nestopia, Mesen |
+| Famicom Disk System | `.fds` | Nestopia, FCEUmm |
 | SNES | `.sfc`, `.smc` | Snes9x, Snes9x 2010 |
 | Game Boy | `.gb` | Gambatte, mGBA |
 | Game Boy Color | `.gbc` | Gambatte, mGBA |
 | Game Boy Advance | `.gba` | mGBA, VBA-M |
+| Nintendo DS | `.nds` | melonDS DS, DeSmuME |
+| Nintendo Virtual Boy | `.vb`, `.vboy` | Beetle VB |
 | PlayStation (PS1) | `.cue`, `.chd` | SwanStation, PCSX ReARMed, Beetle PSX HW |
 | PlayStation Portable (PSP) | `.iso`, `.cso` | PPSSPP |
 | Nintendo 64 | `.z64`, `.n64`, `.v64` | Mupen64Plus Next, ParaLLEl N64 |
@@ -18,10 +21,17 @@ Ce document décrit les consoles inscrites dans le registre technique. **Inscrit
 | Sega Master System | `.sms` | Genesis Plus GX |
 | Sega Game Gear | `.gg` | Genesis Plus GX |
 | Atari 2600 | `.a26` | Stella |
-| PC Engine / TurboGrafx-16 | `.pce` | Mednafen PCE Fast |
+| Atari 7800 | `.a78` | ProSystem |
+| Atari Lynx | `.lnx` | Handy |
+| Atari Jaguar | `.j64`, `.jag` | Virtual Jaguar |
+| NEC PC Engine / TurboGrafx-16 | `.pce` | Mednafen PCE Fast |
+| Bandai WonderSwan | `.ws` | Mednafen WonderSwan |
+| Bandai WonderSwan Color | `.wsc` | Mednafen WonderSwan |
+| Neo Geo Pocket | `.ngp` | Mednafen NGP |
+| Neo Geo Pocket Color | `.ngc` | Mednafen NGP |
 | Sega Dreamcast | `.gdi`, `.cdi` | Flycast |
 
-Les extensions sont volontairement limitées aux formats relativement identifiables. Les extensions ambiguës comme `.bin` ne sont pas scannées automatiquement, car elles peuvent appartenir à plusieurs systèmes et créer de faux classements.
+Les formats ambigus comme `.bin` ne sont pas scannés automatiquement. Les formats disque partagés entre plusieurs systèmes, notamment `.cue` et `.chd`, restent affectés au parcours existant PS1 jusqu'à la mise en place d'un import guidé permettant de choisir le système.
 
 ## PlayStation 3
 
@@ -33,9 +43,9 @@ La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration s�
 - **Moteur à installer** : aucun des cœurs candidats n'a été trouvé.
 - **Vérifié en jeu** : statut réservé à un parcours réel documenté (démarrage, image, son, commandes, sauvegarde et stabilité).
 
-L'API `GET /api/consoles` retourne les 14 entrées Libretro et l'état de détection RPCS3. La page d'accueil affiche cet état au chargement.
+L'API `GET /api/consoles` retourne les entrées Libretro et l'état de détection RPCS3. La page d'accueil affiche cet état au chargement.
 
-Au lancement d'un jeu Libretro, MULTIVERSE compare aussi l'extension du fichier à la liste `valid_extensions` annoncée par le cœur. Si le format n'est pas annoncé, le chargement est refusé avec un message indiquant les formats déclarés. Certains cœurs ne publient pas cette métadonnée ; dans ce cas, le moteur tente le chargement et reste seul juge de l'acceptation du jeu.
+Au lancement d'un jeu Libretro, MULTIVERSE compare aussi l'extension du fichier à la liste `valid_extensions` annoncée par le cœur. Si le format n'est pas annoncé, le chargement est refusé avec un message indiquant les formats déclarés. Si le cœur ne publie pas cette métadonnée, le moteur tente le chargement et reste seul juge de l'acceptation du jeu.
 
 ## Emplacements des cœurs
 
@@ -49,8 +59,9 @@ Le projet ne télécharge pas automatiquement les cœurs. L'utilisateur doit obt
 
 ## Limites connues
 
-- La détection d'un fichier de cœur ne garantit pas que le cœur se charge ni qu'il accepte chaque jeu. La vérification d'extension améliore le diagnostic, mais ne valide pas le contenu du jeu.
-- Certains formats nécessitent des fichiers associés dans le même dossier (par exemple une image disque et sa piste de données).
-- Le support des BIOS et données système dépend de chaque moteur ; MULTIVERSE ne les distribue pas.
-- PSP, PS1, N64 et Dreamcast peuvent demander davantage de ressources que les consoles 8/16-bit.
-- Les consoles inscrites mais non testées doivent rester marquées « à valider » dans la documentation de sortie.
+- La détection d'un fichier de cœur ne garantit pas que le cœur se charge ni qu'il accepte chaque jeu.
+- Certains cœurs peuvent nécessiter des fichiers système/BIOS fournis légalement par l'utilisateur ; MULTIVERSE ne les distribue pas.
+- Certains formats nécessitent des fichiers associés dans le même dossier.
+- Les systèmes 3D et portables plus récents peuvent demander davantage de ressources.
+- PS2, GameCube, Wii, Wii U, Switch, Xbox et les générations PlayStation récentes nécessitent des intégrations de moteurs distinctes : ils ne sont pas déclarés comme jouables par ce registre Libretro.
+- Les systèmes inscrits mais non testés doivent rester marqués « à valider » dans la documentation de sortie.
