@@ -86,6 +86,76 @@ async function loadConsoles() {
   }
 }
 
+// --- gestion locale PlayStation 3 / RPCS3 -----------------------------------------------------
+
+async function loadPs3Status() {
+  const label = $("ps3-status");
+  try {
+    const response = await fetch("/api/ps3/status");
+    if (!response.ok) throw new Error("status unavailable");
+    const data = await response.json();
+    const installed = Boolean(data.installation && data.installation.installed);
+    $("ps3-launch").disabled = !installed || !data.enabled || data.running;
+    $("ps3-stop").disabled = !data.running || !data.enabled;
+    if (!installed) {
+      label.textContent = "RPCS3 non détecté. Configure MV_RPCS3 ou installe RPCS3 séparément.";
+    } else if (!data.enabled) {
+      label.textContent = "RPCS3 détecté : " + data.installation.executable +
+        ". Lancement désactivé par défaut : active MV_ENABLE_PS3_LAUNCH=1 sur le serveur local.";
+    } else if (data.running) {
+      label.textContent = "RPCS3 en cours · PID " + data.pid + " · cible : " + (data.game || "inconnue");
+    } else {
+      label.textContent = "RPCS3 prêt · " + data.installation.executable + ". Aucun jeu lancé.";
+    }
+  } catch (err) {
+    label.textContent = "État RPCS3 indisponible depuis cette connexion.";
+    $("ps3-launch").disabled = true;
+    $("ps3-stop").disabled = true;
+  }
+}
+
+async function launchPs3() {
+  const gamePath = $("ps3-game-path").value.trim();
+  if (!gamePath) {
+    $("ps3-status").textContent = "Indique le chemin local du jeu PS3.";
+    return;
+  }
+  $("ps3-launch").disabled = true;
+  $("ps3-status").textContent = "Demande de lancement RPCS3…";
+  try {
+    const response = await fetch("/api/ps3/launch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ game_path: gamePath })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Lancement refusé.");
+    $("ps3-status").textContent = "RPCS3 démarré · PID " + data.pid +
+      ". Le jeu s'ouvre sur le PC, pas encore dans le lecteur web.";
+    await loadPs3Status();
+  } catch (err) {
+    $("ps3-status").textContent = "Lancement impossible : " + err.message;
+    await loadPs3Status();
+  }
+}
+
+async function stopPs3() {
+  $("ps3-stop").disabled = true;
+  try {
+    const response = await fetch("/api/ps3/stop", { method: "POST" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Arrêt refusé.");
+    $("ps3-status").textContent = "RPCS3 arrêté.";
+  } catch (err) {
+    $("ps3-status").textContent = "Arrêt impossible : " + err.message;
+  }
+  await loadPs3Status();
+}
+
+$("ps3-launch").addEventListener("click", launchPs3);
+$("ps3-stop").addEventListener("click", stopPs3);
+$("ps3-refresh").addEventListener("click", loadPs3Status);
+
 // --- catalogue éditorial ----------------------------------------------------------------------
 
 let catalogGames = [];
@@ -417,6 +487,7 @@ $("load").onclick = () => send("load");
 $("stop").onclick = () => { if (ws) ws.close(); };
 
 loadConsoles();
+loadPs3Status();
 loadGames();
 loadProfile();
 loadCatalog();
