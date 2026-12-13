@@ -1,6 +1,6 @@
-"""Détection et lancement local opt-in des moteurs externes initiaux.
+"""Détection et lancement local opt-in des moteurs externes.
 
-Cette première passerelle couvre Dolphin (GameCube/Wii) et PCSX2 (PS2).
+La passerelle couvre Dolphin, PCSX2, xemu et Xenia.
 Elle ne télécharge ni jeux, ni BIOS, ni firmware.
 """
 import os
@@ -16,6 +16,7 @@ ENGINES = {
         "commands": ("dolphin-emu", "dolphin"),
         "platforms": ("gamecube", "wii"),
         "extensions": {".iso", ".gcm", ".wbfs", ".rvz", ".wia", ".gcz"},
+        "arguments": lambda path: [str(path)],
     },
     "pcsx2": {
         "name": "PCSX2",
@@ -23,6 +24,23 @@ ENGINES = {
         "commands": ("pcsx2-qt", "pcsx2"),
         "platforms": ("ps2",),
         "extensions": {".iso"},
+        "arguments": lambda path: [str(path)],
+    },
+    "xemu": {
+        "name": "xemu",
+        "env": "MV_XEMU",
+        "commands": ("xemu",),
+        "platforms": ("xbox",),
+        "extensions": {".iso"},
+        "arguments": lambda path: ["-dvd_path", str(path)],
+    },
+    "xenia": {
+        "name": "Xenia",
+        "env": "MV_XENIA",
+        "commands": ("xenia", "xenia-canary"),
+        "platforms": ("xbox360",),
+        "extensions": {".iso", ".xex"},
+        "arguments": lambda path: [str(path)],
     },
 }
 
@@ -101,7 +119,7 @@ class ExternalEngineManager:
         executable = find_engine(engine_id)
         if executable is None:
             raise FileNotFoundError(f"{config['name']} est introuvable. Configure {config['env']} ou installe-le séparément.")
-        command = [str(executable), str(path)]
+        command = [str(executable), *config["arguments"](path)]
         with self._lock:
             current = self._processes.get(engine_id)
             if current is not None and current.poll() is None:
