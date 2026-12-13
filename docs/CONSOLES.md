@@ -7,6 +7,15 @@ Ce document décrit les systèmes inscrits dans le registre technique. **Inscrit
 | Console / système | Extensions reconnues | Cœurs candidats |
 |---|---|---|
 | NES | `.nes` | FCEUmm, Nestopia, Mesen |
+| Sega SG-1000 | `.sg` | Genesis Plus GX |
+| Pokémon Mini | `.min` | Pokémon Mini |
+| Atari 5200 | `.a52` | Atari800 |
+| Vectrex | `.vec` | Vecx |
+| ColecoVision | `.col` | Gearcoleco, blueMSX |
+| Intellivision | `.int` | FreeIntv |
+| MSX | `.mx1`, `.mx2` | blueMSX, fMSX |
+| ZX Spectrum | `.z80`, `.tap`, `.tzx` | Fuse |
+| Commodore 64 | `.d64`, `.t64`, `.prg` | VICE |
 | Famicom Disk System | `.fds` | Nestopia, FCEUmm |
 | SNES | `.sfc`, `.smc` | Snes9x, Snes9x 2010 |
 | Game Boy | `.gb` | Gambatte, mGBA |
@@ -39,6 +48,17 @@ Ces plateformes sont maintenant répertoriées dans `core/app/external_consoles.
 
 | Plateforme | Moteur candidat / piste | État |
 |---|---|---|
+| Sega CD / Mega-CD | PicoDrive / Genesis Plus GX | Intégration requise |
+| Sega 32X | PicoDrive | Intégration requise |
+| Nintendo Game & Watch | MAME (piste) | Recherche requise |
+| PlayStation Vita | Vita3K | Intégration requise |
+| PlayStation TV / Vita TV | Écosystème Vita3K | Intégration requise |
+| Neo Geo AES / MVS | FinalBurn Neo / Geolith | Intégration requise |
+| Neo Geo CD | NeoCD / moteur compatible | Intégration requise |
+| Sega NAOMI | Flycast | Intégration requise |
+| Sammy Atomiswave | Flycast | Intégration requise |
+| Amstrad GX4000 | Caprice32 / MAME | Recherche requise |
+| Philips CD-i | MAME (piste) | Recherche requise |
 | Sega Saturn | Mednafen / Beetle Saturn | Intégration requise |
 | PlayStation 2 | PCSX2 | Intégration requise |
 | GameCube | Dolphin | Intégration requise |
@@ -65,7 +85,7 @@ La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration s�
 - **Moteur à installer** : aucun des cœurs candidats n'a été trouvé.
 - **Vérifié en jeu** : statut réservé à un parcours réel documenté (démarrage, image, son, commandes, sauvegarde et stabilité).
 
-L'API `GET /api/consoles` retourne les entrées Libretro et l'état de détection RPCS3. La page d'accueil affiche cet état au chargement.
+L'API `GET /api/consoles` retourne les 33 entrées Libretro, les plateformes externes planifiées et l'état de détection RPCS3. La page d'accueil affiche cet état au chargement.
 
 Au lancement d'un jeu Libretro, MULTIVERSE compare aussi l'extension du fichier à la liste `valid_extensions` annoncée par le cœur. Si le format n'est pas annoncé, le chargement est refusé avec un message indiquant les formats déclarés. Si le cœur ne publie pas cette métadonnée, le moteur tente le chargement et reste seul juge de l'acceptation du jeu.
 
