@@ -1,0 +1,54 @@
+# Registre des consoles MULTIVERSE
+
+Ce document décrit les consoles inscrites dans le registre technique. **Inscrite** signifie que MULTIVERSE sait associer une console à des extensions et à des cœurs candidats ; cela ne signifie pas que le parcours de jeu a été validé.
+
+## Consoles Libretro
+
+| Console | Extensions reconnues | Cœurs candidats |
+|---|---|---|
+| NES | `.nes` | FCEUmm, Nestopia, Mesen |
+| SNES | `.sfc`, `.smc` | Snes9x, Snes9x 2010 |
+| Game Boy | `.gb` | Gambatte, mGBA |
+| Game Boy Color | `.gbc` | Gambatte, mGBA |
+| Game Boy Advance | `.gba` | mGBA, VBA-M |
+| PlayStation (PS1) | `.cue`, `.chd` | SwanStation, PCSX ReARMed, Beetle PSX HW |
+| PlayStation Portable (PSP) | `.iso`, `.cso` | PPSSPP |
+| Nintendo 64 | `.z64`, `.n64`, `.v64` | Mupen64Plus Next, ParaLLEl N64 |
+| Sega Mega Drive / Genesis | `.md`, `.gen`, `.smd` | Genesis Plus GX, PicoDrive |
+| Sega Master System | `.sms` | Genesis Plus GX |
+| Sega Game Gear | `.gg` | Genesis Plus GX |
+| Atari 2600 | `.a26` | Stella |
+| PC Engine / TurboGrafx-16 | `.pce` | Mednafen PCE Fast |
+| Sega Dreamcast | `.gdi`, `.cdi` | Flycast |
+
+Les extensions sont volontairement limitées aux formats relativement identifiables. Les extensions ambiguës comme `.bin` ne sont pas scannées automatiquement, car elles peuvent appartenir à plusieurs systèmes et créer de faux classements.
+
+## PlayStation 3
+
+La PS3 n'utilise pas Libretro dans MULTIVERSE. Elle possède une intégration séparée avec RPCS3 : détection de l'exécutable, validation de la cible de démarrage et gestion contrôlée du processus. Son lancement reste local et désactivé par défaut. Le flux vidéo/audio RPCS3 vers le navigateur et la validation de jeux réels restent des travaux distincts.
+
+## États affichés
+
+- **Moteur détecté** : un fichier de cœur correspondant a été trouvé dans les dossiers configurés.
+- **Moteur à installer** : aucun des cœurs candidats n'a été trouvé.
+- **Vérifié en jeu** : statut réservé à un parcours réel documenté (démarrage, image, son, commandes, sauvegarde et stabilité).
+
+L'API `GET /api/consoles` retourne les 14 entrées Libretro et l'état de détection RPCS3. La page d'accueil affiche cet état au chargement.
+
+## Emplacements des cœurs
+
+MULTIVERSE cherche d'abord dans le dossier `cores/` du projet, puis dans quelques emplacements Linux courants :
+
+- `/usr/lib/x86_64-linux-gnu/libretro`
+- `/usr/lib/libretro`
+- `/usr/lib64/libretro`
+
+Le projet ne télécharge pas automatiquement les cœurs. L'utilisateur doit obtenir et installer des versions compatibles, en respectant leurs licences et les conditions de distribution.
+
+## Limites connues
+
+- La détection d'un fichier de cœur ne garantit pas que le cœur se charge ni qu'il accepte chaque jeu.
+- Certains formats nécessitent des fichiers associés dans le même dossier (par exemple une image disque et sa piste de données).
+- Le support des BIOS et données système dépend de chaque moteur ; MULTIVERSE ne les distribue pas.
+- PSP, PS1, N64 et Dreamcast peuvent demander davantage de ressources que les consoles 8/16-bit.
+- Les consoles inscrites mais non testées doivent rester marquées « à valider » dans la documentation de sortie.
